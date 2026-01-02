@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Tech - Release Roadmap</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%234f46e5%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><polygon points=%223 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21%22 /><line x1=%229%22 y1=%223%22 x2=%229%22 y2=%2218%22 /><line x1=%2215%22 y1=%226%22 x2=%2215%22 y2=%2221%22 /></svg>">
+    
+    <!-- Tailwind CSS with Config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gray: {
+                            750: '#2d3748',
+                            850: '#1a202c',
+                            900: '#171923',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .modal-backdrop {
+            background-color: rgba(0,0,0,0.5);
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .gantt-chart-container {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+        }
+
+        /* Custom Scrollbar for Dark Mode */
+        .dark ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #2d3748; 
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #4a5568; 
+            border-radius: 5px;
+        }
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #718096; 
+        }
+
+        /* Grid Lines - Dynamic for Light/Dark */
+        .grid-line-vertical {
+            background-image: linear-gradient(to bottom, #e5e7eb 50%, transparent 50%);
+            background-size: 1px 8px;
+        }
+        .dark .grid-line-vertical {
+            background-image: linear-gradient(to bottom, #4b5563 50%, transparent 50%);
+        }
+        
+        /* Today Marker */
+        .today-line {
+            background-image: linear-gradient(to bottom, #ef4444 50%, transparent 50%);
+            background-size: 1px 8px;
+        }
+
+        /* Color Picker */
+        input[type="color"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 42px;
+            padding: 0;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+        }
+
+        .resize-handle {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 10px;
+            cursor: ew-resize;
+            z-index: 20;
+        }
+        .gantt-release-bar .bar-content {
+            cursor: grab;
+        }
+        .overflow-x-auto {
+            cursor: grab;
+        }
+        
+        body.dragging, body.dragging *, body.panning, body.panning * {
+            cursor: grabbing !important;
+            user-select: none;
+        }
+        body.resizing, body.resizing * {
+            cursor: ew-resize !important;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 transition-colors duration-300 dark:bg-gray-900 dark:text-gray-100">
+
+    <!-- Main Container -->
+    <div class="container mx-auto p-4 md:p-8">
+
+        <!-- Header -->
+        <header class="mb-8 text-center flex justify-between items-center relative">
+            <div class="w-full flex flex-col items-center">
+                <div class="flex items-center gap-3 mb-2">
+                    <i data-lucide="map" class="h-10 w-10 text-indigo-600 dark:text-indigo-400"></i>
+                    <h1 class="text-4xl font-bold text-gray-900 dark:text-white">HR Tech - Release Roadmap</h1>
+                </div>
+                <p class="text-lg text-gray-600 dark:text-gray-400">A centralised view of past, present, and future application deployments.</p>
+            </div>
+            
+            <!-- Dark Mode Toggle (Top Right) -->
+            <button id="dark-mode-toggle" class="absolute right-0 top-0 p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-yellow-300 transition-colors hover:bg-gray-300 dark:hover:bg-gray-600">
+                <i data-lucide="moon" class="h-6 w-6 hidden dark:block"></i>
+                <i data-lucide="sun" class="h-6 w-6 block dark:hidden"></i>
+            </button>
+        </header>
+        
+        <!-- File Management Area -->
+        <div class="mb-8 max-w-4xl mx-auto flex flex-col md:flex-row items-end gap-4 bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+            <div class="flex-grow w-full">
+                <label for="roadmap-name-input" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Roadmap filename</label>
+                <input type="text" id="roadmap-name-input" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-700 dark:text-white transition-colors" value="product_roadmap_export">
+            </div>
+            <div class="flex gap-2">
+                <button id="import-btn" class="flex items-center bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-gray-700 transition-colors duration-300 text-sm">
+                    <i data-lucide="upload" class="mr-2 h-4 w-4"></i>
+                    Load
+                </button>
+                <button id="export-btn" class="flex items-center bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-gray-700 transition-colors duration-300 text-sm">
+                    <i data-lucide="download" class="mr-2 h-4 w-4"></i>
+                    Save
+                </button>
+            </div>
+            <input type="file" id="import-file-input" class="hidden" accept=".json">
+        </div>
+
+        <!-- Action Bar Row 1: Actions -->
+        <div class="flex flex-wrap justify-center items-center gap-4 mb-4">
+            <button id="add-release-btn" class="flex items-center bg-indigo-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-indigo-700 transition-colors duration-300">
+                <i data-lucide="plus-circle" class="mr-2 h-5 w-5"></i>
+                Add New Release
+            </button>
+             <button id="ado-import-btn" class="flex items-center bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-blue-700 transition-colors duration-300">
+                <svg class="mr-2 h-5 w-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.303 2.054L21.25 4.977L18.328 11.924L11.381 9.001L14.303 2.054Z" fill="currentColor"/><path d="M2.75 18.328L9.697 21.25L12.619 14.303L5.672 11.381L2.75 18.328Z" fill="currentColor"/><path d="M2.75 5.672L5.672 2.75L12.619 9.697L9.697 12.619L2.75 5.672Z" fill="currentColor"/><path d="M11.381 14.999L18.328 12.076L21.25 19.023L14.303 21.946L11.381 14.999Z" fill="currentColor"/></svg>
+                Import from ADO
+            </button>
+            <button id="import-csv-btn" class="flex items-center bg-green-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-green-700 transition-colors duration-300">
+                <i data-lucide="file-spreadsheet" class="mr-2 h-5 w-5"></i>
+                Import from CSV
+            </button>
+            <input type="file" id="import-csv-input" class="hidden" accept=".csv">
+            <button id="export-csv-btn" class="flex items-center bg-green-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-green-700 transition-colors duration-300">
+                <i data-lucide="download" class="mr-2 h-5 w-5"></i>
+                Export to CSV
+            </button>
+            <button id="export-png-btn" class="flex items-center bg-purple-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-purple-700 transition-colors duration-300">
+                <i data-lucide="image" class="mr-2 h-5 w-5"></i>
+                Export to PNG
+            </button>
+            <button id="reset-btn" class="flex items-center bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 font-semibold py-2 px-6 rounded-lg shadow-sm border border-red-200 dark:border-red-800 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors duration-300">
+                <i data-lucide="trash-2" class="mr-2 h-5 w-5"></i>
+                Reset
+            </button>
+        </div>
+
+        <!-- Action Bar Row 2: View / Filter / Zoom -->
+        <div class="flex flex-wrap justify-center items-center gap-4 mb-8">
+            <!-- View Mode Selector -->
+            <div class="relative">
+                <div class="flex items-center bg-white dark:bg-gray-800 rounded-lg shadow-sm border dark:border-gray-600 overflow-hidden">
+                    <div class="px-3 bg-gray-50 dark:bg-gray-700 border-r border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-300">
+                        <i data-lucide="layout" class="h-5 w-5"></i>
+                    </div>
+                    <select id="view-mode-select" class="block w-full py-2 pl-3 pr-8 text-gray-800 dark:text-gray-200 font-semibold bg-white dark:bg-gray-800 border-none focus:ring-0 focus:outline-none cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-300">
+                        <option value="application">View: Application</option>
+                        <option value="project">View: Project</option>
+                        <option value="squad">View: Squad</option>
+                        <option value="environment">View: Environment</option>
+                    </select>
+                </div>
+            </div>
+            
+             <!-- Filters -->
+             <div class="relative">
+                <button id="app-filter-btn" class="flex items-center bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-semibold py-2 px-4 rounded-lg shadow-sm border dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">
+                    <i data-lucide="layers" class="mr-2 h-5 w-5"></i>
+                    Filter Apps
+                </button>
+                <div id="app-filter-dropdown" class="hidden absolute z-30 mt-2 w-64 bg-white dark:bg-gray-800 rounded-md shadow-lg border dark:border-gray-600 p-2 space-y-1 max-h-60 overflow-y-auto">
+                    <!-- Checkboxes will be populated here by JS -->
+                </div>
+            </div>
+
+            <div class="relative">
+                <button id="squad-filter-btn" class="flex items-center bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-semibold py-2 px-4 rounded-lg shadow-sm border dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">
+                    <i data-lucide="users" class="mr-2 h-5 w-5"></i>
+                    Filter Squads
+                </button>
+                <div id="squad-filter-dropdown" class="hidden absolute z-30 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg border dark:border-gray-600 p-2 space-y-1">
+                    <!-- Checkboxes will be populated here by JS -->
+                </div>
+            </div>
+
+             <div class="relative">
+                <button id="env-filter-btn" class="flex items-center bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-semibold py-2 px-4 rounded-lg shadow-sm border dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">
+                    <i data-lucide="server" class="mr-2 h-5 w-5"></i>
+                    Filter Env
+                </button>
+                <div id="env-filter-dropdown" class="hidden absolute z-30 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg border dark:border-gray-600 p-2 space-y-1">
+                    <!-- Checkboxes will be populated here by JS -->
+                </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="relative">
+                <button id="status-filter-btn" class="flex items-center bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-semibold py-2 px-4 rounded-lg shadow-sm border dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">
+                    <i data-lucide="activity" class="mr-2 h-5 w-5"></i>
+                    Filter Status
+                </button>
+                <div id="status-filter-dropdown" class="hidden absolute z-30 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg border dark:border-gray-600 p-2 space-y-1">
+                    <!-- Checkboxes will be populated here by JS -->
+                </div>
+            </div>
+            
+            <button id="toggle-version-btn" class="flex items-center bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-semibold py-2 px-4 rounded-lg shadow-sm border dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">
+                <i data-lucide="tag" class="mr-2 h-5 w-5"></i>
+                Labels
+            </button>
+            
+            <!-- Zoom Controls -->
+            <div class="flex gap-2 ml-2">
+                <button id="zoom-out-btn" class="p-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg shadow-sm hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors" title="Zoom Out">
+                    <i data-lucide="zoom-out" class="h-5 w-5"></i>
+                </button>
+                <button id="zoom-in-btn" class="p-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg shadow-sm hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors" title="Zoom In">
+                    <i data-lucide="zoom-in" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+
+
+        <!-- Roadmap Container -->
+        <div id="roadmap-container" class="space-y-12">
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden text-center py-16 bg-white dark:bg-gray-800 rounded-lg shadow-sm border dark:border-gray-700">
+                <i data-lucide="calendar-x" class="mx-auto h-16 w-16 text-gray-400"></i>
+                <h3 class="mt-4 text-xl font-semibold text-gray-900 dark:text-white">No Releases Found</h3>
+                <p class="mt-1 text-gray-500 dark:text-gray-400">Click "Add New Release" or "Import JSON" to start building your roadmap.</p>
+            </div>
+
+            <!-- Roadmap content will be dynamically inserted here -->
+        </div>
+
+        <!-- App Version Footer -->
+        <footer class="mt-12 border-t border-gray-200 dark:border-gray-700 pt-6 text-center text-sm text-gray-500 dark:text-gray-400">
+            <p>App Version 251224.1300 - by GM</p>
+        </footer>
+
+    </div>
+
+    <!-- Add/Edit Release Modal -->
+    <div id="release-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+        <div id="modal-content" class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl overflow-hidden transform scale-95 border dark:border-gray-700">
+            <div class="flex justify-between items-center p-5 bg-gray-100 dark:bg-gray-750 border-b dark:border-gray-700">
+                <h2 id="modal-title" class="text-2xl font-bold text-gray-900 dark:text-white">Add a New Release</h2>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i data-lucide="x" class="h-6 w-6"></i>
+                </button>
+            </div>
+            <form id="release-form" class="p-6 space-y-4">
+                <input type="hidden" id="release-id">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="application-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Application Name</label>
+                        <select id="application-name" required class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="Multiple">Multiple</option>
+                            <option value="NEP - Core HR">NEP - Core HR</option>
+                            <option value="NEP - Payroll">NEP - Payroll</option>
+                            <option value="Generator">Generator</option>
+                            <option value="Rotaplanner">Rotaplanner</option>
+                            <option value="Rota Screen (UI)">Rota Screen (UI)</option>
+                            <option value="SAM">SAM</option>
+                            <option value="SAM MD">SAM MD</option>
+                            <option value="SAM NDL Planner">SAM NDL Planner</option>
+                            <option value="NPS">NPS</option>
+                            <option value="Integrations">Integrations</option>
+                            <option value="Data & Reporting">Data & Reporting</option>
+                            <option value="Misc. Apps (D2W, Disco, Gateway)">Misc. Apps (D2W, Disco, Gateway)</option>
+                            <option value="3rd Party Apps (WorkL, ClearReview, Wiser)">3rd Party Apps (WorkL, ClearReview, Wiser)</option>
+                            <option value="Infrastructure">Infrastructure</option>
+                        </select>
+                    </div>
+                     <div>
+                        <label for="project-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Project Name</label>
+                        <input type="text" id="project-name" class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., Performance Reviews">
+                    </div>
+                </div>
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="release-version" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Release Version / Name</label>
+                        <input type="text" id="release-version" required class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., v2.5.1 or Q4 Features">
+                    </div>
+                     <div>
+                        <label for="environment" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Environment</label>
+                         <select id="environment" required class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="Prod" selected>Prod</option>
+                            <option value="Test">Test</option>
+                            <option value="Dev1">Dev1</option>
+                            <option value="Dev2">Dev2</option>
+                            <option value="Dev3">Dev3</option>
+                            <option value="Dev6">Dev6</option>
+                            <option value="Dev7">Dev7</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                     <div>
+                        <label for="start-date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Start Date</label>
+                        <input type="date" id="start-date" required class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="end-date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">End / Deployment Date</label>
+                        <input type="date" id="end-date" required class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                </div>
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
+                        <select id="status" required class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="planned">Planned</option>
+                            <option value="inprogress">In Progress</option>
+                            <option value="deployed">Deployed</option>
+                            <option value="rolledback">Rolled Back</option>
+                        </select>
+                    </div>
+                     <div>
+                        <label for="release-color" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Release Color</label>
+                        <input type="color" id="release-color" value="#818cf8" class="mt-1 block w-full rounded-md shadow-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="ado-id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">ADO ID</label>
+                        <input type="number" id="ado-id" class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., 12345">
+                    </div>
+                    <div>
+                        <label for="ado-link" class="block text-sm font-medium text-gray-700 dark:text-gray-300">ADO Link</label>
+                        <div class="flex items-center gap-2 mt-1">
+                            <input type="url" id="ado-link" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="https://dev.azure.com/...">
+                            <button type="button" id="open-ado-link-btn" class="p-2 text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-600 rounded-md hover:bg-gray-200 dark:hover:bg-gray-500 hover:text-indigo-600 transition-colors flex-shrink-0">
+                                <i data-lucide="external-link" class="h-5 w-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="squad" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Squad</label>
+                        <select id="squad" required class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="Squad GB">Squad GB</option>
+                            <option value="Squad GG">Squad GG</option>
+                            <option value="Squad GM">Squad GM</option>
+                            <option value="Squad MP">Squad MP</option>
+                            <option value="Squad SA">Squad SA</option>
+                            <option value="Squad SH">Squad SH</option>
+                            <option value="Squad 14">Squad 14</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                     <div>
+                         <label for="predecessor-id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Depends On (Predecessor)</label>
+                         <select id="predecessor-id" class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                             <option value="">None</option>
+                             <!-- Options will be populated dynamically -->
+                         </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="features" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Key Features / Work Items</label>
+                    <textarea id="features" rows="3" class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="List the main features or link to Azure DevOps work items. One per line."></textarea>
+                </div>
+
+                <div class="flex justify-between pt-4">
+                    <div class="flex space-x-3">
+                        <button type="button" id="delete-btn-modal" class="hidden bg-red-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">Delete</button>
+                         <button type="button" id="duplicate-btn-modal" class="hidden bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-600 transition-colors">Duplicate</button>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button type="button" id="cancel-btn" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">Cancel</button>
+                        <button type="submit" class="bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors">Save Release</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Import Confirmation Modal -->
+    <div id="import-confirm-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-md p-6 border dark:border-gray-700">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white">Confirm Import</h2>
+            <p class="mt-2 text-gray-600 dark:text-gray-300">Are you sure you want to import this file? This will overwrite all existing roadmap data.</p>
+            <div class="flex justify-end gap-4 mt-6">
+                <button id="import-cancel-btn" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">Cancel</button>
+                <button id="import-confirm-btn" class="bg-red-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">Confirm & Overwrite</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-confirm-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-md p-6 border dark:border-gray-700">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="p-2 bg-red-100 dark:bg-red-900/30 rounded-full">
+                    <i data-lucide="alert-triangle" class="h-6 w-6 text-red-600 dark:text-red-400"></i>
+                </div>
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white">Reset Roadmap</h2>
+            </div>
+            <p class="mt-2 text-gray-600 dark:text-gray-300">Are you sure you want to clear all data? This action cannot be undone and you will lose all current release information.</p>
+            <div class="flex justify-end gap-4 mt-6">
+                <button id="reset-cancel-btn" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">Cancel</button>
+                <button id="reset-confirm-btn" class="bg-red-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">Yes, Clear Data</button>
+            </div>
+        </div>
+    </div>
+
+     <!-- ADO Import Modal -->
+    <div id="ado-import-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl overflow-hidden border dark:border-gray-700">
+            <div class="flex justify-between items-center p-5 bg-gray-100 dark:bg-gray-750 border-b dark:border-gray-700">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Import from Azure DevOps</h2>
+                <button id="close-ado-modal-btn" class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i data-lucide="x" class="h-6 w-6"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label for="ado-import-id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">1. Enter Work Item ID</label>
+                    <input type="number" id="ado-import-id" class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., 12345">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">2. Open API Link</label>
+                    <div class="mt-1 flex items-center gap-2">
+                         <input type="text" id="ado-api-link-display" readonly class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-600 text-gray-500 dark:text-gray-300 text-sm rounded-md shadow-sm">
+                        <button type="button" id="open-ado-api-link-btn" disabled class="p-2 bg-gray-200 dark:bg-gray-600 text-gray-500 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-500 flex-shrink-0">
+                            <i data-lucide="external-link" class="h-5 w-5"></i>
+                        </button>
+                    </div>
+                </div>
+                 <div>
+                    <label for="ado-json-paste" class="block text-sm font-medium text-gray-700 dark:text-gray-300">3. Paste JSON Data Here</label>
+                    <textarea id="ado-json-paste" rows="5" class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="Copy the content from the API link and paste it here."></textarea>
+                </div>
+                <div class="flex justify-end pt-4">
+                    <button type="button" id="parse-ado-json-btn" class="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Parse & Fill Form</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Wrap everything in a closure that waits for DOM ready
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Application State ---
+            let currentReleases = [];
+            let releasesToImport = null;
+            // Expanded Zoom Factors
+            const ZOOM_FACTORS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+            let currentZoomIndex = 2; // Default to 1x zoom (ZOOM_FACTORS[2])
+            let dragState = { active: false };
+            let isInitialLoad = true;
+            
+            // Define logical orders
+            const allSquads = ["Squad GB", "Squad GG", "Squad GM", "Squad MP", "Squad SA", "Squad SH", "Squad 14", "Other"];
+            const allEnvironments = ["Prod", "Test", "Dev1", "Dev2", "Dev3", "Dev6", "Dev7", "Other"];
+            // Status definitions
+            const allStatuses = ["planned", "inprogress", "deployed", "rolledback"];
+            const statusLabels = {
+                'planned': 'Planned',
+                'inprogress': 'In Progress',
+                'deployed': 'Deployed',
+                'rolledback': 'Rolled Back'
+            };
+            
+            let selectedSquads = [...allSquads];
+            let selectedEnvironments = [...allEnvironments];
+            let selectedApplications = []; // Populated on load
+            let selectedStatuses = [...allStatuses];
+            
+            // View Mode State
+            let currentViewMode = 'application'; // 'application', 'squad', 'environment'
+            let showReleaseVersion = false; // Toggle state
+
+            // --- DOM Elements ---
+            const roadmapContainer = document.getElementById('roadmap-container');
+            const emptyState = document.getElementById('empty-state');
+            const modal = document.getElementById('release-modal');
+            const modalContent = document.getElementById('modal-content');
+            const modalTitle = document.getElementById('modal-title');
+            const releaseForm = document.getElementById('release-form');
+            const releaseIdInput = document.getElementById('release-id');
+            const deleteBtnModal = document.getElementById('delete-btn-modal');
+            const duplicateBtnModal = document.getElementById('duplicate-btn-modal');
+            const exportBtn = document.getElementById('export-btn');
+            const importBtn = document.getElementById('import-btn');
+            const importFileInput = document.getElementById('import-file-input');
+            
+            const importConfirmModal = document.getElementById('import-confirm-modal');
+            const importConfirmBtn = document.getElementById('import-confirm-btn');
+            const importCancelBtn = document.getElementById('import-cancel-btn');
+
+            const openAdoLinkBtn = document.getElementById('open-ado-link-btn');
+            const zoomInBtn = document.getElementById('zoom-in-btn');
+            const zoomOutBtn = document.getElementById('zoom-out-btn');
+            const viewModeSelect = document.getElementById('view-mode-select');
+            const squadFilterBtn = document.getElementById('squad-filter-btn');
+            const squadFilterDropdown = document.getElementById('squad-filter-dropdown');
+            const envFilterBtn = document.getElementById('env-filter-btn');
+            const envFilterDropdown = document.getElementById('env-filter-dropdown');
+            const appFilterBtn = document.getElementById('app-filter-btn');
+            const appFilterDropdown = document.getElementById('app-filter-dropdown');
+            const statusFilterBtn = document.getElementById('status-filter-btn');
+            const statusFilterDropdown = document.getElementById('status-filter-dropdown');
+            const resetBtn = document.getElementById('reset-btn');
+            const resetConfirmModal = document.getElementById('reset-confirm-modal');
+            const resetConfirmBtn = document.getElementById('reset-confirm-btn');
+            const resetCancelBtn = document.getElementById('reset-cancel-btn');
+            const exportCsvBtn = document.getElementById('export-csv-btn');
+            const exportPngBtn = document.getElementById('export-png-btn');
+            const darkModeToggle = document.getElementById('dark-mode-toggle');
+            const importCsvBtn = document.getElementById('import-csv-btn');
+            const importCsvInput = document.getElementById('import-csv-input');
+            const toggleVersionBtn = document.getElementById('toggle-version-btn');
+            
+            const adoImportBtn = document.getElementById('ado-import-btn');
+            const adoImportModal = document.getElementById('ado-import-modal');
+            const closeAdoModalBtn = document.getElementById('close-ado-modal-btn');
+            const adoImportIdInput = document.getElementById('ado-import-id');
+            const adoApiLinkDisplay = document.getElementById('ado-api-link-display');
+            const openAdoApiLinkBtn = document.getElementById('open-ado-api-link-btn');
+            const adoJsonPaste = document.getElementById('ado-json-paste');
+            const parseAdoJsonBtn = document.getElementById('parse-ado-json-btn');
+
+
+            // --- Date Calculation Helpers ---
+            function getTimelineDateRange(releases) {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const pastBufferMonths = 6;
+                const futureBufferMonths = 12;
+                let defaultMinDate = new Date(today);
+                defaultMinDate.setMonth(defaultMinDate.getMonth() - pastBufferMonths);
+                let defaultMaxDate = new Date(today);
+                defaultMaxDate.setMonth(defaultMaxDate.getMonth() + futureBufferMonths);
+
+                let minDate = defaultMinDate;
+                let maxDate = defaultMaxDate;
+
+                if (releases.length > 0) {
+                    let actualMinDate = new Date('2999-12-31');
+                    let actualMaxDate = new Date('1970-01-01');
+                    releases.forEach(r => {
+                        if (r.startDate && r.endDate) {
+                            const startDate = new Date(r.startDate + 'T00:00:00');
+                            const endDate = new Date(r.endDate + 'T00:00:00');
+                            if (startDate < actualMinDate) actualMinDate = startDate;
+                            if (endDate > actualMaxDate) actualMaxDate = endDate;
+                        }
+                    });
+                    minDate = actualMinDate < defaultMinDate ? actualMinDate : defaultMinDate;
+                    maxDate = actualMaxDate > defaultMaxDate ? actualMaxDate : defaultMaxDate;
+                }
+                return { minDate, maxDate };
+            }
+            
+            function findFirstMonday(year, month) {
+                // month is 0-indexed (0 for Jan, 1 for Feb, etc.)
+                for (let day = 1; day <= 7; day++) {
+                    const d = new Date(year, month, day);
+                    if (d.getDay() === 1) { // 1 is Monday
+                        return d;
+                    }
+                }
+            }
+
+            // --- Dark Mode Logic ---
+            function toggleDarkMode() {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+            }
+
+            function initDarkMode() {
+                if (localStorage.getItem('darkMode') === 'enabled') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }
+
+            // --- Rendering Logic ---
+            function renderRoadmap(releases) {
+                if (releases.length === 0) {
+                     emptyState.classList.remove('hidden');
+                     emptyState.querySelector('p').textContent = 'Click "Add New Release" or "Import JSON" to start building your roadmap.';
+                     roadmapContainer.innerHTML = '';
+                     return;
+                }
+                emptyState.classList.add('hidden');
+                
+                // Save scroll position
+                const scrollContainer = document.querySelector('.gantt-chart-container.overflow-x-auto');
+                let previousScrollLeft = 0;
+                if (scrollContainer) {
+                    previousScrollLeft = scrollContainer.scrollLeft;
+                }
+                
+                // Global Filter Logic
+                const releasesToRender = releases.filter(r => 
+                    selectedSquads.includes(r.squad) && 
+                    selectedEnvironments.includes(r.environment) &&
+                    selectedApplications.includes(r.applicationName) &&
+                    selectedStatuses.includes(r.status)
+                );
+                
+                const { minDate, maxDate } = getTimelineDateRange(releases); 
+                
+                const timelineStart = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
+                const timelineEnd = new Date(maxDate.getFullYear(), maxDate.getMonth() + 2, 0);
+                const totalDays = (timelineEnd - timelineStart) / (1000 * 60 * 60 * 24);
+
+                // --- Grouping Logic ---
+                let groupsToRender = []; 
+                let groupLabel = "";     
+                let groupingKey = "";    
+
+                if (currentViewMode === 'application') {
+                    groupLabel = "Application";
+                    groupingKey = "applicationName";
+                    const allAppOptions = Array.from(document.getElementById('application-name').options).map(opt => opt.value);
+                    groupsToRender = allAppOptions.filter(app => selectedApplications.includes(app));
+                } 
+                else if (currentViewMode === 'project') {
+                    groupLabel = "Project";
+                    groupingKey = "projectName";
+                    const uniqueProjects = new Set(releasesToRender.map(r => r.projectName || 'Uncategorized'));
+                    groupsToRender = Array.from(uniqueProjects).sort();
+                }
+                else if (currentViewMode === 'squad') {
+                    groupLabel = "Squad";
+                    groupingKey = "squad";
+                    groupsToRender = allSquads.filter(squad => selectedSquads.includes(squad));
+                } 
+                else if (currentViewMode === 'environment') {
+                    groupLabel = "Environment";
+                    groupingKey = "environment";
+                    groupsToRender = allEnvironments.filter(env => selectedEnvironments.includes(env));
+                }
+
+                const releasesByGroup = releasesToRender.reduce((acc, release) => {
+                    const key = release[groupingKey] || 'Uncategorized';
+                    if (!acc[key]) acc[key] = [];
+                    acc[key].push(release);
+                    return acc;
+                }, {});
+
+                // Timeline Header Generation
+                let headerHtml = '';
+                const months = [];
+                let currentMonth = new Date(timelineStart);
+                while (currentMonth <= timelineEnd) {
+                    months.push(new Date(currentMonth));
+                    const monthName = currentMonth.toLocaleString('default', { month: 'short' });
+                    const year = currentMonth.getFullYear().toString().slice(-2);
+                    headerHtml += `<div class="text-center font-semibold text-sm py-2 border-r border-b border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300">${monthName} '${year}</div>`;
+                    currentMonth.setMonth(currentMonth.getMonth() + 1);
+                }
+                
+                const baseMonthWidth = 150;
+                const totalTimelineWidth = months.length * baseMonthWidth * ZOOM_FACTORS[currentZoomIndex];
+
+                // Sprint Header Generation
+                let sprintHeaderHtml = '';
+                const anchorDate = new Date('2026-01-28T00:00:00');
+                const oneDayMs = 1000 * 60 * 60 * 24;
+                const sprintMs = 14 * oneDayMs;
+
+                const startDiffMs = timelineStart - anchorDate;
+                const sprintsFromAnchor = Math.floor(startDiffMs / sprintMs);
+                
+                let sprintIterator = new Date(anchorDate.getTime() + (sprintsFromAnchor * sprintMs));
+
+                while (sprintIterator < timelineEnd) {
+                    const sprintEnd = new Date(sprintIterator.getTime() + sprintMs);
+                    
+                    if (sprintEnd > timelineStart) {
+                        const sprintIndex = Math.floor((sprintIterator - anchorDate) / sprintMs);
+                        const sprintNum = ((sprintIndex % 13) + 13) % 13 + 1;
+                        
+                        const sprintLeftOffset = (sprintIterator - timelineStart) / oneDayMs;
+                        const sprintLeftPct = (sprintLeftOffset / totalDays) * 100;
+                        const sprintWidthPct = (14 / totalDays) * 100;
+                        
+                        let bgColor = 'bg-blue-100 dark:bg-blue-900/30';
+                        let textColor = 'text-blue-800 dark:text-blue-200';
+                        let borderColor = 'border-blue-300 dark:border-blue-700';
+
+                        if (sprintNum === 1) {
+                            bgColor = 'bg-indigo-200 dark:bg-indigo-900/50';
+                             textColor = 'text-indigo-900 dark:text-indigo-100';
+                             borderColor = 'border-indigo-400 dark:border-indigo-600';
+                        }
+                        
+                        const sprintEndDateDisplay = new Date(sprintEnd.getTime() - oneDayMs);
+
+                        sprintHeaderHtml += `<div class="absolute h-full flex items-center justify-center text-xs font-semibold border-r ${borderColor} ${bgColor} ${textColor} truncate" 
+                            style="left: ${sprintLeftPct}%; width: ${sprintWidthPct}%; box-sizing: border-box;" 
+                            title="Sprint ${sprintNum} (${sprintIterator.toLocaleDateString()} - ${sprintEndDateDisplay.toLocaleDateString()})">
+                            Sprint ${sprintNum}
+                        </div>`;
+                    }
+                    sprintIterator = new Date(sprintIterator.getTime() + sprintMs);
+                }
+
+                let weekHeaderHtml = '';
+                let weekGridHtml = '';
+                let weekIterator = new Date(timelineStart);
+                let dayOfWeek = weekIterator.getDay();
+                let daysUntilMonday = (1 - dayOfWeek + 7) % 7;
+                if (daysUntilMonday > 0) {
+                    weekIterator.setDate(weekIterator.getDate() + daysUntilMonday);
+                }
+
+                while (weekIterator < timelineEnd) {
+                    const weekOffsetDays = (weekIterator - timelineStart) / (1000 * 60 * 60 * 24);
+                    const leftPercentage = (weekOffsetDays / totalDays) * 100;
+
+                    if (leftPercentage >= 0 && leftPercentage <= 100) {
+                        const dayOfMonth = weekIterator.getDate();
+                        weekHeaderHtml += `<div class="absolute text-xs text-gray-500 dark:text-gray-500" style="left: ${leftPercentage}%; transform: translateX(-50%);">${dayOfMonth}</div>`;
+                        weekGridHtml += `<div class="absolute h-full w-px grid-line-vertical" style="left: ${leftPercentage}%; z-index: 1;"></div>`;
+                    }
+                    weekIterator.setDate(weekIterator.getDate() + 7);
+                }
+
+                // Lane Generation
+                let sideBarHtml = '';
+                let lanesHtml = '';
+                
+                groupsToRender.forEach(groupName => {
+                    const groupReleases = releasesByGroup[groupName] || [];
+                    let releaseBarsHtml = '';
+                    const rows = [];
+                    
+                    const sortedGroupReleases = groupReleases.sort((a,b) => new Date(a.startDate) - new Date(b.startDate));
+                    const releaseRowMap = new Map();
+
+                    sortedGroupReleases.forEach(release => {
+                         const releaseStart = new Date(release.startDate + 'T00:00:00');
+                        let placed = false;
+                        for(let i=0; i < rows.length; i++) {
+                            if (releaseStart >= rows[i]) {
+                                rows[i] = new Date(release.endDate + 'T00:00:00');
+                                rows[i].setDate(rows[i].getDate() + 1);
+                                releaseRowMap.set(release.id, i);
+                                placed = true;
+                                break;
+                            }
+                        }
+                        if (!placed) {
+                            const newEndDate = new Date(release.endDate + 'T00:00:00');
+                            newEndDate.setDate(newEndDate.getDate() + 1);
+                            rows.push(newEndDate);
+                            releaseRowMap.set(release.id, rows.length - 1);
+                        }
+                    });
+                    
+                    const laneHeight = Math.max(1, rows.length) * 38 + 12;
+                    sideBarHtml += `<div class="font-bold text-sm p-4 border-r border-b border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 sticky left-0 z-10 flex items-center" style="height: ${laneHeight}px;">${groupName}</div>`;
+
+                    groupReleases.forEach(release => {
+                        const startDate = new Date(release.startDate + 'T00:00:00');
+                        const endDate = new Date(release.endDate + 'T00:00:00');
+                        const startOffset = (startDate - timelineStart) / (1000 * 60 * 60 * 24);
+                        const duration = Math.max(1, (endDate - startDate) / (1000 * 60 * 60 * 24) + 1);
+                        const left = (startOffset / totalDays) * 100;
+                        const width = (duration / totalDays) * 100;
+                        const top = (releaseRowMap.get(release.id) || 0) * 38 + 6;
+                        
+                        const versionLabel = showReleaseVersion ? `<span class="absolute left-1 top-1/2 -translate-y-1/2 text-xs font-bold text-white truncate w-full px-1 pointer-events-none drop-shadow-md">${release.releaseVersion}</span>` : '';
+
+                        releaseBarsHtml += `
+                            <div class="gantt-release-bar group absolute h-7" style="left: ${left}%; width: ${width}%; top: ${top}px; z-index: 10;" data-id="${release.id}">
+                                 <div class="bar-content h-full w-full rounded shadow-sm relative overflow-hidden" style="background-color: ${release.color || '#818cf8'};">
+                                    ${versionLabel}
+                                 </div>
+                                 <div class="resize-handle left-0" data-direction="left"></div>
+                                 <div class="resize-handle right-0" data-direction="right"></div>
+                                <div class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-max max-w-xs bg-gray-800 dark:bg-gray-700 text-white text-xs rounded-lg px-3 py-1 z-20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
+                                    <p class="font-bold">${release.environment ? `${release.environment}: ` : ''}${release.projectName ? `${release.projectName}: ` : ''}${release.releaseVersion}</p>
+                                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-gray-700"></div>
+                                </div>
+                            </div>`;
+                    });
+                    
+                    lanesHtml += `<div class="relative border-b border-gray-200 dark:border-gray-700" style="height: ${laneHeight}px;">${releaseBarsHtml}</div>`;
+                });
+                
+                const today = new Date();
+                today.setHours(0,0,0,0);
+                let todayMarkerHtml = '';
+                if (today >= timelineStart && today <= timelineEnd) {
+                    const todayOffset = (today - timelineStart) / (1000 * 60 * 60 * 24);
+                    const todayLeft = (todayOffset / totalDays) * 100;
+                    todayMarkerHtml = `<div id="today-marker" class="absolute top-0 h-full" style="left: ${todayLeft}%; z-index: 5;" title="${today.toLocaleDateString()}">
+                        <div class="w-px h-full today-line"></div>
+                        <div class="absolute -top-5 -translate-x-1/2 text-xs font-semibold text-red-500 bg-white dark:bg-gray-800 px-1 rounded">Today</div>
+                    </div>`;
+                }
+
+                let seasonMarkersHtml = '';
+                const startYear = timelineStart.getFullYear();
+                const endYear = timelineEnd.getFullYear();
+
+                for (let year = startYear; year <= endYear; year++) {
+                    const firstMondayFeb = findFirstMonday(year, 1); 
+                    const firstMondayAug = findFirstMonday(year, 7); 
+
+                    const markers = [
+                        { date: firstMondayFeb, label: 'SS', color: '#2563eb' },
+                        { date: firstMondayAug, label: 'AW', color: '#2563eb' } 
+                    ];
+
+                    markers.forEach(marker => {
+                        if (marker.date >= timelineStart && marker.date <= timelineEnd) {
+                            const offset = (marker.date - timelineStart) / (1000 * 60 * 60 * 24);
+                            const left = (offset / totalDays) * 100;
+                            seasonMarkersHtml += `
+                                <div class="absolute top-0 h-full" style="left: ${left}%; z-index: 5;" title="Start of Season: ${marker.label}">
+                                    <div class="w-px h-full" style="background-image: linear-gradient(to bottom, ${marker.color} 50%, transparent 50%); background-size: 1px 8px;"></div>
+                                    <div class="absolute -top-5 -translate-x-1/2 text-xs font-semibold text-blue-600 bg-white dark:bg-gray-800 px-1 rounded">${marker.label}</div>
+                                </div>
+                            `;
+                        }
+                    });
+                }
+
+                const ganttHtml = `
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden border border-gray-200 dark:border-gray-700">
+                        <div class="gantt-chart-container overflow-x-auto">
+                            <div class="sticky left-0 z-20 bg-gray-50 dark:bg-gray-800">
+                                <div class="font-bold text-sm p-4 border-r border-b border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 h-[37px] flex items-center">${groupLabel}</div>
+                                <div class="h-[25px] border-r border-b border-gray-200 dark:border-gray-700 dark:bg-gray-800"></div>
+                                <div class="h-[25px] border-r border-b border-gray-200 dark:border-gray-700 dark:bg-gray-800"></div>
+                                <div class="grid bg-white dark:bg-gray-800" style="grid-auto-rows: min-content;">${sideBarHtml}</div>
+                            </div>
+                            <div>
+                                <div class="gantt-timeline-header grid dark:bg-gray-800" style="width: ${totalTimelineWidth}px; grid-template-columns: repeat(${months.length}, 1fr);">
+                                    ${headerHtml}
+                                </div>
+                                <div class="relative h-6 border-b border-gray-200 dark:border-gray-700 dark:bg-gray-800" style="width: ${totalTimelineWidth}px;">
+                                    ${sprintHeaderHtml}
+                                </div>
+                                <div class="relative h-6 border-b border-gray-200 dark:border-gray-700 dark:bg-gray-800" style="width: ${totalTimelineWidth}px;">
+                                    ${weekHeaderHtml}
+                                </div>
+                                <div class="relative grid dark:bg-gray-800" style="width: ${totalTimelineWidth}px; grid-auto-rows: min-content;" id="gantt-lanes-container">
+                                    ${weekGridHtml}
+                                    ${lanesHtml}
+                                    ${todayMarkerHtml}
+                                    ${seasonMarkersHtml}
+                                    <svg id="dependency-svg-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;">
+                                        <defs>
+                                            <marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563" class="dark:fill-gray-400"></path>
+                                            </marker>
+                                        </defs>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+               
+                roadmapContainer.innerHTML = ganttHtml;
+                drawDependencyLines(releasesToRender);
+                attachActionListeners();
+                
+                // Restore scroll position
+                const newScrollContainer = document.querySelector('.gantt-chart-container.overflow-x-auto');
+                if (newScrollContainer) {
+                    if (!isInitialLoad && previousScrollLeft > 0) {
+                         newScrollContainer.scrollLeft = previousScrollLeft;
+                    } else if (isInitialLoad) {
+                         centerOnToday();
+                         isInitialLoad = false;
+                    }
+                }
+            }
+            
+            function drawDependencyLines(releases) {
+                const lanesContainer = document.getElementById('gantt-lanes-container');
+                const svgOverlay = document.getElementById('dependency-svg-overlay');
+                if (!lanesContainer || !svgOverlay) return;
+                svgOverlay.innerHTML = svgOverlay.querySelector('defs').outerHTML;
+
+                const isDark = document.documentElement.classList.contains('dark');
+                const strokeColor = isDark ? '#9ca3af' : '#4b5563'; // Gray-400 vs Gray-600
+
+                releases.forEach(release => {
+                    if (release.predecessorId) {
+                        const successorEl = document.querySelector(`.gantt-release-bar[data-id="${release.id}"]`);
+                        const predecessorEl = document.querySelector(`.gantt-release-bar[data-id="${release.predecessorId}"]`);
+
+                        if (successorEl && predecessorEl) {
+                            const containerRect = lanesContainer.getBoundingClientRect();
+                            const successorRect = successorEl.getBoundingClientRect();
+                            const predecessorRect = predecessorEl.getBoundingClientRect();
+                            
+                            if (containerRect.width === 0) return;
+
+                            const startX = predecessorRect.right - containerRect.left;
+                            const startY = predecessorRect.top - containerRect.top + predecessorRect.height / 2;
+                            const endX = successorRect.left - containerRect.left;
+                            const endY = successorRect.top - containerRect.top + successorRect.height / 2;
+
+                            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                            const curve = 15;
+                            const pathData = (endX > startX + curve)
+                                ? `M ${startX} ${startY} H ${endX - curve} C ${endX - curve/2} ${startY}, ${endX - curve/2} ${endY}, ${endX - curve} ${endY} H ${endX}`
+                                : `M ${startX} ${startY} H ${startX + curve} C ${startX + curve/2} ${startY}, ${startX + curve/2} ${endY}, ${startX + curve} ${endY} H ${endX}`;
+
+                            path.setAttribute('d', pathData);
+                            path.setAttribute('stroke', strokeColor);
+                            path.setAttribute('stroke-width', '1.5');
+                            path.setAttribute('fill', 'none');
+                            path.setAttribute('marker-end', 'url(#arrowhead)');
+                            svgOverlay.appendChild(path);
+                        }
+                    }
+                });
+            }
+            
+            // --- Save Helper Function ---
+            async function saveDataToFile(blob, suggestedName, fileTypeDescription, fileExtension) {
+                try {
+                    // Try to use the native File System Access API if supported
+                    if (window.showSaveFilePicker) {
+                        const handle = await window.showSaveFilePicker({
+                            suggestedName: suggestedName,
+                            types: [{
+                                description: fileTypeDescription,
+                                accept: { [fileTypeDescription === 'JSON File' ? 'application/json' : 'text/csv']: [fileExtension] },
+                            }],
+                        });
+                        const writable = await handle.createWritable();
+                        await writable.write(blob);
+                        await writable.close();
+                    } else {
+                        // Fallback for browsers that don't support the API
+                        throw new Error("File System Access API not supported");
+                    }
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        // If API fails or isn't supported, use standard download
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = suggestedName;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }
+                }
+            }
+
+            // --- Export Functions ---
+            function exportToCSV() {
+                // Filter releases based on current view criteria
+                const releasesToExport = currentReleases.filter(r => 
+                    selectedSquads.includes(r.squad) && 
+                    selectedEnvironments.includes(r.environment) &&
+                    selectedApplications.includes(r.applicationName) &&
+                    selectedStatuses.includes(r.status)
+                );
+
+                if (releasesToExport.length === 0) {
+                    alert("No data to export based on current filters.");
+                    return;
+                }
+
+                // Get filename from input
+                let filename = document.getElementById('roadmap-name-input').value.trim() || 'roadmap_export';
+                filename = filename.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '');
+                if (!filename.toLowerCase().endsWith('.csv')) filename += '.csv';
+
+                const headers = ["ID", "Application", "Project", "Version", "Environment", "Start Date", "End Date", "Status", "Squad", "ADO ID", "ADO Link", "Description"];
+                const csvRows = [headers.join(",")];
+
+                releasesToExport.forEach(r => {
+                    const row = [
+                        r.id,
+                        `"${(r.applicationName || '').replace(/"/g, '""')}"`,
+                        `"${(r.projectName || '').replace(/"/g, '""')}"`,
+                        `"${(r.releaseVersion || '').replace(/"/g, '""')}"`,
+                        r.environment,
+                        r.startDate,
+                        r.endDate,
+                        r.status,
+                        r.squad,
+                        r.adoId || '',
+                        r.link || '',
+                        `"${(r.features || '').replace(/\n/g, ' ').replace(/"/g, '""')}"`
+                    ];
+                    csvRows.push(row.join(","));
+                });
+
+                const csvString = csvRows.join("\n");
+                const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+                
+                saveDataToFile(blob, filename, 'CSV File', '.csv');
+            }
+            
+            function exportReleases() {
+                if (currentReleases.length === 0) return;
+                
+                // Get filename from input
+                let filename = document.getElementById('roadmap-name-input').value.trim() || 'roadmap';
+                filename = filename.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '');
+                if (!filename.toLowerCase().endsWith('.json')) filename += '.json';
+                
+                const dataStr = JSON.stringify(currentReleases, null, 2);
+                const dataBlob = new Blob([dataStr], { type: "application/json" });
+                
+                saveDataToFile(dataBlob, filename, 'JSON File', '.json');
+            }
+
+            // --- Import CSV Logic ---
+            function handleCsvFileSelect(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const text = e.target.result;
+                    parseCSVAndAppend(text);
+                    event.target.value = '';
+                };
+                reader.readAsText(file);
+            }
+
+            function parseCSVAndAppend(csvText) {
+                const lines = csvText.split('\n');
+                if (lines.length < 2) return; 
+
+                const splitCSVLine = (line) => {
+                    const matches = [];
+                    let current = '';
+                    let inQuote = false;
+                    for (let i = 0; i < line.length; i++) {
+                        const char = line[i];
+                        if (char === '"') {
+                            if (inQuote && line[i+1] === '"') {
+                                current += '"'; 
+                                i++;
+                            } else {
+                                inQuote = !inQuote;
+                            }
+                        } else if (char === ',' && !inQuote) {
+                            matches.push(current);
+                            current = '';
+                        } else {
+                            current += char;
+                        }
+                    }
+                    matches.push(current);
+                    return matches;
+                };
+
+                let addedCount = 0;
+                for (let i = 1; i < lines.length; i++) { 
+                    const line = lines[i].trim();
+                    if (!line) continue;
+
+                    const cols = splitCSVLine(line);
+                    if (cols.length < 5) continue; 
+
+                    const newRelease = {
+                        id: crypto.randomUUID(), 
+                        applicationName: cols[1] || 'Uncategorized',
+                        projectName: cols[2] || '',
+                        releaseVersion: cols[3] || '',
+                        environment: cols[4] || 'Prod',
+                        startDate: cols[5] || '',
+                        endDate: cols[6] || '',
+                        status: cols[7] || 'planned',
+                        squad: cols[8] || 'Squad GB',
+                        adoId: cols[9] || '',
+                        link: cols[10] || '',
+                        features: cols[11] || '',
+                        color: '#818cf8', 
+                        predecessorId: null 
+                    };
+                    
+                    if (!newRelease.startDate) newRelease.startDate = new Date().toISOString().split('T')[0];
+                    if (!newRelease.endDate) newRelease.endDate = new Date().toISOString().split('T')[0];
+
+                    currentReleases.push(newRelease);
+                    addedCount++;
+                }
+
+                if (addedCount > 0) {
+                    renderRoadmap(currentReleases);
+                    alert(`Successfully imported ${addedCount} releases.`);
+                } else {
+                    alert("No valid releases found in CSV.");
+                }
+            }
+
+            function exportToPNG() {
+                const element = document.getElementById('roadmap-container');
+                
+                html2canvas(element, {
+                    backgroundColor: document.documentElement.classList.contains('dark') ? '#1a202c' : '#ffffff',
+                    scale: 2 
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = 'roadmap_snapshot.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+                });
+            }
+
+            // --- Drag and Resize Logic (Standard) ---
+            function initDrag(event, element, mode) {
+                event.preventDefault();
+                const ganttContainer = document.querySelector('.gantt-chart-container > div:last-child');
+                if (!ganttContainer) return;
+                const timelineHeader = ganttContainer.querySelector('.gantt-timeline-header');
+                if (!timelineHeader) return;
+                
+                const totalTimelineWidth = timelineHeader.getBoundingClientRect().width;
+                const { minDate, maxDate } = getTimelineDateRange(currentReleases);
+                const timelineStart = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
+                const timelineEnd = new Date(maxDate.getFullYear(), maxDate.getMonth() + 2, 0);
+                const totalDays = (timelineEnd - timelineStart) / (1000 * 60 * 60 * 24);
+                const release = currentReleases.find(r => r.id === element.dataset.id);
+
+                dragState = {
+                    active: true,
+                    mode: mode,
+                    element: element,
+                    releaseId: element.dataset.id,
+                    initialX: event.clientX,
+                    pixelsPerDay: totalTimelineWidth / totalDays,
+                    initialStartDate: new Date(release.startDate + 'T00:00:00'),
+                    initialEndDate: new Date(release.endDate + 'T00:00:00'),
+                    didDrag: false
+                };
+
+                document.addEventListener('mousemove', dragMove);
+                document.addEventListener('mouseup', dragEnd);
+                document.body.classList.add(mode === 'move' ? 'dragging' : 'resizing');
+            }
+
+            function dragMove(event) {
+                if (!dragState.active) return;
+                dragState.didDrag = true;
+                const deltaX = event.clientX - dragState.initialX;
+                const dayDelta = Math.round(deltaX / dragState.pixelsPerDay);
+                const release = currentReleases.find(r => r.id === dragState.releaseId);
+                if (!release) return;
+
+                let newStartDate = new Date(dragState.initialStartDate.getTime());
+                let newEndDate = new Date(dragState.initialEndDate.getTime());
+
+                if (dragState.mode === 'move') {
+                    newStartDate.setDate(newStartDate.getDate() + dayDelta);
+                    newEndDate.setDate(newEndDate.getDate() + dayDelta);
+                } else if (dragState.mode === 'resize-right') {
+                    newEndDate.setDate(newEndDate.getDate() + dayDelta);
+                } else if (dragState.mode === 'resize-left') {
+                    newStartDate.setDate(newStartDate.getDate() + dayDelta);
+                }
+
+                if (newEndDate < newStartDate) {
+                    if (dragState.mode === 'resize-right') newEndDate = newStartDate;
+                    else newStartDate = newEndDate;
+                }
+
+                release.startDate = newStartDate.toISOString().split('T')[0];
+                release.endDate = newEndDate.toISOString().split('T')[0];
+                
+                updateBarPosition(dragState.element, release);
+            }
+
+            function dragEnd() {
+                if (!dragState.active) return;
+                document.removeEventListener('mousemove', dragMove);
+                document.removeEventListener('mouseup', dragEnd);
+                document.body.classList.remove('dragging', 'resizing');
+
+                if (dragState.didDrag) {
+                    const release = currentReleases.find(r => r.id === dragState.releaseId);
+                    if(release && releaseIdInput.value === release.id) {
+                        document.getElementById('start-date').value = release.startDate;
+                        document.getElementById('end-date').value = release.endDate;
+                    }
+                    renderRoadmap(currentReleases); 
+                } else {
+                    const release = currentReleases.find(r => r.id === dragState.releaseId);
+                    if (release) openModal(release);
+                }
+
+                dragState = { active: false }; 
+            }
+
+
+            function updateBarPosition(element, release) {
+                const { minDate, maxDate } = getTimelineDateRange(currentReleases);
+                const timelineStart = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
+                const timelineEnd = new Date(maxDate.getFullYear(), maxDate.getMonth() + 2, 0);
+                const totalDays = (timelineEnd - timelineStart) / (1000 * 60 * 60 * 24);
+                const startDate = new Date(release.startDate + 'T00:00:00');
+                const endDate = new Date(release.endDate + 'T00:00:00');
+                const startOffset = (startDate - timelineStart) / (1000 * 60 * 60 * 24);
+                const duration = Math.max(1, (endDate - startDate) / (1000 * 60 * 60 * 24) + 1);
+                element.style.left = `${(startOffset / totalDays) * 100}%`;
+                element.style.width = `${(duration / totalDays) * 100}%`;
+                drawDependencyLines(currentReleases);
+            }
+
+            // --- Modal Logic ---
+            function openModal(prefillData = null) {
+                releaseForm.reset();
+                deleteBtnModal.classList.add('hidden');
+                duplicateBtnModal.classList.add('hidden');
+
+                const predecessorSelect = document.getElementById('predecessor-id');
+                predecessorSelect.innerHTML = '<option value="">None</option>';
+                
+                const currentId = prefillData && prefillData.id ? prefillData.id : null;
+
+                currentReleases
+                    .filter(r => r.id !== currentId)
+                    .sort((a,b) => a.releaseVersion.localeCompare(b.releaseVersion))
+                    .forEach(r => {
+                        const option = document.createElement('option');
+                        option.value = r.id;
+                        option.textContent = `${r.applicationName} - ${r.releaseVersion}`;
+                        predecessorSelect.appendChild(option);
+                    });
+
+                if (prefillData) {
+                     modalTitle.textContent = prefillData.id ? 'Edit Release' : 'Add New Release';
+                    releaseIdInput.value = prefillData.id || '';
+                    document.getElementById('application-name').value = prefillData.applicationName || 'NEP - Core HR';
+                    document.getElementById('project-name').value = prefillData.projectName || '';
+                    document.getElementById('release-version').value = prefillData.releaseVersion || '';
+                    document.getElementById('environment').value = prefillData.environment || 'Prod';
+                    document.getElementById('start-date').value = prefillData.startDate || '';
+                    document.getElementById('end-date').value = prefillData.endDate || '';
+                    document.getElementById('status').value = prefillData.status || 'planned';
+                    document.getElementById('release-color').value = prefillData.color || '#818cf8';
+                    document.getElementById('ado-id').value = prefillData.adoId || '';
+                    document.getElementById('ado-link').value = prefillData.link || '';
+                    document.getElementById('squad').value = prefillData.squad || 'Squad GB';
+                    document.getElementById('features').value = prefillData.features || '';
+                    predecessorSelect.value = prefillData.predecessorId || '';
+                    if(prefillData.id) {
+                        deleteBtnModal.classList.remove('hidden');
+                        duplicateBtnModal.classList.remove('hidden');
+                    }
+                } else {
+                    modalTitle.textContent = 'Add a New Release';
+                    releaseIdInput.value = '';
+                    document.getElementById('release-color').value = '#818cf8';
+                    document.getElementById('squad').value = 'Squad GB';
+                    document.getElementById('environment').value = 'Prod';
+                }
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    modalContent.classList.remove('scale-95');
+                }, 10);
+            }
+
+            function closeModal() {
+                modal.classList.add('opacity-0');
+                modalContent.classList.add('scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+
+            // --- Import/Export Logic ---
+            function handleFileSelect(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                document.getElementById('roadmap-name-input').value = file.name.replace(/\.json$/i, '');
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (!Array.isArray(data)) throw new Error("JSON is not an array.");
+                        releasesToImport = data;
+                        importConfirmModal.classList.remove('hidden');
+                    } catch (error) {
+                        console.error("Error parsing JSON:", error);
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            function importReleases() {
+                if (!releasesToImport) return;
+                importConfirmModal.classList.add('hidden');
+                currentReleases = releasesToImport;
+                isInitialLoad = true; 
+                renderRoadmap(currentReleases);
+                releasesToImport = null;
+                importFileInput.value = '';
+            }
+
+            function centerOnToday() {
+                const todayMarker = document.getElementById('today-marker');
+                const scrollContainer = document.querySelector('.gantt-chart-container.overflow-x-auto');
+                if (!todayMarker || !scrollContainer) return;
+
+                const markerLeftPosition = todayMarker.offsetLeft;
+                const containerVisibleWidth = scrollContainer.clientWidth;
+                
+                setTimeout(() => {
+                    scrollContainer.scrollLeft = markerLeftPosition - (containerVisibleWidth / 2);
+                }, 100);
+            }
+
+            function populateSquadFilter() {
+                allSquads.forEach(squad => {
+                    const label = document.createElement('label');
+                    label.className = 'flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 p-1 rounded';
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = squad;
+                    checkbox.checked = true;
+                    checkbox.className = 'rounded text-indigo-600 focus:ring-indigo-500';
+                    checkbox.addEventListener('change', () => {
+                        selectedSquads = Array.from(squadFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
+                        renderRoadmap(currentReleases);
+                    });
+                    label.appendChild(checkbox);
+                    label.appendChild(document.createTextNode(squad));
+                    squadFilterDropdown.appendChild(label);
+                });
+            }
+
+            function populateEnvFilter() {
+                 allEnvironments.forEach(env => {
+                    const label = document.createElement('label');
+                    label.className = 'flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 p-1 rounded';
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = env;
+                    checkbox.checked = true;
+                    checkbox.className = 'rounded text-indigo-600 focus:ring-indigo-500';
+                    checkbox.addEventListener('change', () => {
+                        selectedEnvironments = Array.from(envFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
+                        renderRoadmap(currentReleases);
+                    });
+                    label.appendChild(checkbox);
+                    label.appendChild(document.createTextNode(env));
+                    envFilterDropdown.appendChild(label);
+                });
+            }
+
+            function populateStatusFilter() {
+                 allStatuses.forEach(status => {
+                    const label = document.createElement('label');
+                    label.className = 'flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 p-1 rounded';
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = status;
+                    checkbox.checked = true;
+                    checkbox.className = 'rounded text-indigo-600 focus:ring-indigo-500';
+                    checkbox.addEventListener('change', () => {
+                        selectedStatuses = Array.from(statusFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
+                        renderRoadmap(currentReleases);
+                    });
+                    label.appendChild(checkbox);
+                    label.appendChild(document.createTextNode(statusLabels[status] || status));
+                    statusFilterDropdown.appendChild(label);
+                });
+            }
+
+            function populateAppFilter() {
+                const appSelect = document.getElementById('application-name');
+                const allApps = Array.from(appSelect.options).map(opt => opt.value);
+                
+                selectedApplications = [...allApps];
+
+                allApps.forEach(app => {
+                    const label = document.createElement('label');
+                    label.className = 'flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 p-1 rounded';
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = app;
+                    checkbox.checked = true;
+                    checkbox.className = 'rounded text-indigo-600 focus:ring-indigo-500';
+                    checkbox.addEventListener('change', () => {
+                        selectedApplications = Array.from(appFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
+                        renderRoadmap(currentReleases);
+                    });
+                    label.appendChild(checkbox);
+                    label.appendChild(document.createTextNode(app));
+                    appFilterDropdown.appendChild(label);
+                });
+            }
+            
+            function stripHtml(html){
+                let doc = new DOMParser().parseFromString(html, 'text/html');
+                return doc.body.textContent || "";
+            }
+
+            // --- Event Listeners ---
+            function attachActionListeners() {
+                lucide.createIcons();
+                
+                const scrollContainer = document.querySelector('.gantt-chart-container.overflow-x-auto');
+                if (scrollContainer) {
+                    let panState = {};
+
+                    const startPanning = (e) => {
+                        if (e.target.closest('.gantt-release-bar')) return;
+                        panState = {
+                            active: true,
+                            startX: e.pageX - scrollContainer.offsetLeft,
+                            scrollLeft: scrollContainer.scrollLeft,
+                        };
+                        document.body.classList.add('panning');
+                        document.addEventListener('mousemove', handlePanning);
+                        document.addEventListener('mouseup', stopPanning);
+                    };
+
+                    const handlePanning = (e) => {
+                        if (!panState.active) return;
+                        e.preventDefault();
+                        const x = e.pageX - scrollContainer.offsetLeft;
+                        const walk = (x - panState.startX);
+                        scrollContainer.scrollLeft = panState.scrollLeft - walk;
+                    };
+
+                    const stopPanning = () => {
+                        panState.active = false;
+                        document.body.classList.remove('panning');
+                        document.removeEventListener('mousemove', handlePanning);
+                        document.removeEventListener('mouseup', stopPanning);
+                    };
+                    scrollContainer.addEventListener('mousedown', startPanning);
+                }
+
+                document.querySelectorAll('.gantt-release-bar').forEach(bar => {
+                    bar.addEventListener('mousedown', (e) => {
+                        if (e.target.classList.contains('resize-handle')) {
+                             initDrag(e, bar, `resize-${e.target.dataset.direction}`);
+                        } else {
+                             initDrag(e, bar, 'move');
+                        }
+                    });
+                });
+            }
+
+            document.getElementById('add-release-btn').addEventListener('click', () => openModal());
+            document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+            document.getElementById('cancel-btn').addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+            openAdoLinkBtn.addEventListener('click', () => {
+                const url = document.getElementById('ado-link').value;
+                if (url) window.open(url, '_blank', 'noopener,noreferrer');
+            });
+            deleteBtnModal.addEventListener('click', () => {
+                const id = releaseIdInput.value;
+                if (id && confirm('Are you sure you want to delete this release?')) {
+                    currentReleases = currentReleases.filter(r => r.id !== id);
+                    currentReleases.forEach(r => { if (r.predecessorId === id) r.predecessorId = null; });
+                    renderRoadmap(currentReleases);
+                    closeModal();
+                }
+            });
+            duplicateBtnModal.addEventListener('click', () => {
+                const id = releaseIdInput.value;
+                const originalRelease = currentReleases.find(r => r.id === id);
+                if (!originalRelease) return;
+                
+                const duplicatedData = JSON.parse(JSON.stringify(originalRelease));
+                delete duplicatedData.id; 
+                
+                duplicatedData.predecessorId = originalRelease.id;
+
+                const newStartDate = new Date(originalRelease.startDate + 'T00:00:00');
+                newStartDate.setDate(newStartDate.getDate() + 2);
+                duplicatedData.startDate = newStartDate.toISOString().split('T')[0];
+                
+                const newEndDate = new Date(originalRelease.endDate + 'T00:00:00');
+                newEndDate.setDate(newEndDate.getDate() + 2);
+                duplicatedData.endDate = newEndDate.toISOString().split('T')[0];
+
+                closeModal();
+                setTimeout(() => openModal(duplicatedData), 300); 
+            });
+
+            releaseForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = releaseIdInput.value;
+                const releaseData = {
+                    id: id || crypto.randomUUID(),
+                    applicationName: document.getElementById('application-name').value,
+                    projectName: document.getElementById('project-name').value,
+                    releaseVersion: document.getElementById('release-version').value,
+                    environment: document.getElementById('environment').value,
+                    startDate: document.getElementById('start-date').value,
+                    endDate: document.getElementById('end-date').value,
+                    status: document.getElementById('status').value,
+                    color: document.getElementById('release-color').value,
+                    adoId: document.getElementById('ado-id').value,
+                    link: document.getElementById('ado-link').value,
+                    squad: document.getElementById('squad').value,
+                    features: document.getElementById('features').value,
+                    predecessorId: document.getElementById('predecessor-id').value || null,
+                };
+                const index = currentReleases.findIndex(r => r.id === id);
+                if (index !== -1) currentReleases[index] = releaseData;
+                else currentReleases.push(releaseData);
+                renderRoadmap(currentReleases);
+                closeModal();
+            });
+
+            // Button Triggers (Directly using updated export functions)
+            exportBtn.addEventListener('click', exportReleases);
+            exportCsvBtn.addEventListener('click', exportToCSV);
+
+            importBtn.addEventListener('click', () => importFileInput.click());
+            importFileInput.addEventListener('change', handleFileSelect);
+            // Fix: Add event listener to the correct buttons for Import Modal
+            importConfirmBtn.addEventListener('click', importReleases);
+            importCancelBtn.addEventListener('click', () => {
+                importConfirmModal.classList.add('hidden');
+                releasesToImport = null;
+                importFileInput.value = '';
+            });
+            zoomInBtn.addEventListener('click', () => {
+                if (currentZoomIndex < ZOOM_FACTORS.length - 1) {
+                    currentZoomIndex++;
+                    renderRoadmap(currentReleases);
+                }
+            });
+            zoomOutBtn.addEventListener('click', () => {
+                if (currentZoomIndex > 0) {
+                    currentZoomIndex--;
+                    renderRoadmap(currentReleases);
+                }
+            });
+
+            squadFilterBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                squadFilterDropdown.classList.toggle('hidden');
+            });
+            
+            envFilterBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                envFilterDropdown.classList.toggle('hidden');
+            });
+
+            appFilterBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                appFilterDropdown.classList.toggle('hidden');
+            });
+
+            statusFilterBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                statusFilterDropdown.classList.toggle('hidden');
+            });
+            
+            toggleVersionBtn.addEventListener('click', () => {
+                showReleaseVersion = !showReleaseVersion;
+                // Update button visual state
+                if (showReleaseVersion) {
+                    toggleVersionBtn.classList.remove('bg-white', 'dark:bg-gray-800', 'text-gray-800', 'dark:text-gray-200');
+                    toggleVersionBtn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+                } else {
+                    toggleVersionBtn.classList.add('bg-white', 'dark:bg-gray-800', 'text-gray-800', 'dark:text-gray-200');
+                    toggleVersionBtn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                }
+                renderRoadmap(currentReleases);
+            });
+            
+            viewModeSelect.addEventListener('change', (e) => {
+                currentViewMode = e.target.value;
+                renderRoadmap(currentReleases);
+            });
+            
+            resetBtn.addEventListener('click', () => {
+                resetConfirmModal.classList.remove('hidden');
+            });
+            
+            resetCancelBtn.addEventListener('click', () => {
+                resetConfirmModal.classList.add('hidden');
+            });
+            
+            resetConfirmBtn.addEventListener('click', () => {
+                currentReleases = [];
+                renderRoadmap(currentReleases);
+                resetConfirmModal.classList.add('hidden');
+            });
+            
+            darkModeToggle.addEventListener('click', () => {
+                toggleDarkMode();
+                // Re-render dependency lines to update color
+                drawDependencyLines(currentReleases.filter(r => 
+                    selectedSquads.includes(r.squad) && 
+                    selectedEnvironments.includes(r.environment) &&
+                    selectedApplications.includes(r.applicationName) &&
+                    selectedStatuses.includes(r.status)
+                ));
+            });
+            
+            exportPngBtn.addEventListener('click', exportToPNG);
+            
+            importCsvBtn.addEventListener('click', () => importCsvInput.click());
+            importCsvInput.addEventListener('change', handleCsvFileSelect);
+
+            document.addEventListener('click', (e) => {
+                if (!squadFilterBtn.contains(e.target) && !squadFilterDropdown.contains(e.target)) {
+                    squadFilterDropdown.classList.add('hidden');
+                }
+                 if (!envFilterBtn.contains(e.target) && !envFilterDropdown.contains(e.target)) {
+                    envFilterDropdown.classList.add('hidden');
+                }
+                 if (!appFilterBtn.contains(e.target) && !appFilterDropdown.contains(e.target)) {
+                    appFilterDropdown.classList.add('hidden');
+                }
+                 if (!statusFilterBtn.contains(e.target) && !statusFilterDropdown.contains(e.target)) {
+                    statusFilterDropdown.classList.add('hidden');
+                }
+            });
+
+            // --- ADO Import Listeners ---
+            adoImportBtn.addEventListener('click', () => {
+                adoImportModal.classList.remove('hidden');
+                adoJsonPaste.value = '';
+                adoImportIdInput.value = '';
+                adoApiLinkDisplay.value = '';
+                openAdoApiLinkBtn.disabled = true;
+            });
+
+            closeAdoModalBtn.addEventListener('click', () => adoImportModal.classList.add('hidden'));
+
+            adoImportIdInput.addEventListener('input', () => {
+                const id = adoImportIdInput.value.trim();
+                if (id) {
+                    const url = `https://dev.azure.com/Next-Technology/HR.Tech/_apis/wit/workitems/${id}?api-version=7.0`;
+                    adoApiLinkDisplay.value = url;
+                    openAdoApiLinkBtn.disabled = false;
+                } else {
+                    adoApiLinkDisplay.value = '';
+                    openAdoApiLinkBtn.disabled = true;
+                }
+            });
+            
+            openAdoApiLinkBtn.addEventListener('click', () => {
+                const url = adoApiLinkDisplay.value;
+                if (url) window.open(url, '_blank', 'noopener,noreferrer');
+            });
+
+            parseAdoJsonBtn.addEventListener('click', () => {
+                const jsonString = adoJsonPaste.value;
+                if (!jsonString) {
+                    alert('Please paste the JSON data from Azure DevOps.');
+                    return;
+                }
+                try {
+                    const data = JSON.parse(jsonString);
+                    const prefillData = {
+                        projectName: data.fields['System.AreaPath'] ? data.fields['System.AreaPath'].split('\\').pop() : '',
+                        releaseVersion: data.fields['System.Title'],
+                        startDate: data.fields['Microsoft.VSTS.Scheduling.StartDate'] ? data.fields['Microsoft.VSTS.Scheduling.StartDate'].split('T')[0] : '',
+                        endDate: data.fields['Microsoft.VSTS.Scheduling.TargetDate'] ? data.fields['Microsoft.VSTS.Scheduling.TargetDate'].split('T')[0] : '',
+                        features: data.fields['System.Description'] ? stripHtml(data.fields['System.Description']) : '',
+                        adoId: data.id,
+                        link: data._links.html.href
+                    };
+                    adoImportModal.classList.add('hidden');
+                    openModal(prefillData);
+                } catch (error) {
+                    console.error("ADO JSON Parse Error:", error);
+                    alert("Invalid JSON data. Please make sure you copied the entire content from the API link.");
+                }
+            });
+
+
+            // --- Initial Load ---
+            initDarkMode();
+            populateSquadFilter();
+            populateEnvFilter();
+            populateAppFilter();
+            populateStatusFilter();
+            renderRoadmap(currentReleases);
+            lucide.createIcons();
+
+        });
+    </script>
+</body>
+</html>

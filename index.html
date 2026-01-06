@@ -3,10 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HR Tech - Release Roadmap</title>
+    <title>HR Tech - Roadmap (Smart Merge)</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%234f46e5%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><polygon points=%223 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21%22 /><line x1=%229%22 y1=%223%22 x2=%229%22 y2=%2218%22 /><line x1=%2215%22 y1=%226%22 x2=%2215%22 y2=%2221%22 /></svg>">
     
-    <!-- Tailwind CSS with Config -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -25,13 +24,10 @@
         }
     </script>
 
-    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
-    <!-- Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     
-    <!-- Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
@@ -67,7 +63,7 @@
             background: #718096; 
         }
 
-        /* Grid Lines - Dynamic for Light/Dark */
+        /* Grid Lines */
         .grid-line-vertical {
             background-image: linear-gradient(to bottom, #e5e7eb 50%, transparent 50%);
             background-size: 1px 8px;
@@ -129,36 +125,32 @@
 </head>
 <body class="bg-gray-50 text-gray-800 transition-colors duration-300 dark:bg-gray-900 dark:text-gray-100">
 
-    <!-- Main Container -->
     <div class="container mx-auto p-4 md:p-8">
 
-        <!-- Header -->
         <header class="mb-8 text-center flex justify-between items-center relative">
             <div class="w-full flex flex-col items-center">
                 <div class="flex items-center gap-3 mb-2">
                     <i data-lucide="map" class="h-10 w-10 text-indigo-600 dark:text-indigo-400"></i>
                     <h1 class="text-4xl font-bold text-gray-900 dark:text-white">HR Tech - Release Roadmap</h1>
                 </div>
-                <p class="text-lg text-gray-600 dark:text-gray-400">A centralised view of past, present, and future application deployments.</p>
+                <p class="text-lg text-gray-600 dark:text-gray-400">Collaborative Roadmap with Smart Merge Logic.</p>
             </div>
             
-            <!-- Dark Mode Toggle (Top Right) -->
             <button id="dark-mode-toggle" class="absolute right-0 top-0 p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-yellow-300 transition-colors hover:bg-gray-300 dark:hover:bg-gray-600">
                 <i data-lucide="moon" class="h-6 w-6 hidden dark:block"></i>
                 <i data-lucide="sun" class="h-6 w-6 block dark:hidden"></i>
             </button>
         </header>
         
-        <!-- File Management Area -->
         <div class="mb-8 max-w-4xl mx-auto flex flex-col md:flex-row items-end gap-4 bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
             <div class="flex-grow w-full">
                 <label for="roadmap-name-input" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Roadmap filename</label>
                 <input type="text" id="roadmap-name-input" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-700 dark:text-white transition-colors" value="product_roadmap_export">
             </div>
             <div class="flex gap-2">
-                <button id="import-btn" class="flex items-center bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-gray-700 transition-colors duration-300 text-sm">
-                    <i data-lucide="upload" class="mr-2 h-4 w-4"></i>
-                    Load
+                <button id="import-btn" class="flex items-center bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-blue-700 transition-colors duration-300 text-sm">
+                    <i data-lucide="git-merge" class="mr-2 h-4 w-4"></i>
+                    Load / Merge
                 </button>
                 <button id="export-btn" class="flex items-center bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-gray-700 transition-colors duration-300 text-sm">
                     <i data-lucide="download" class="mr-2 h-4 w-4"></i>
@@ -168,7 +160,6 @@
             <input type="file" id="import-file-input" class="hidden" accept=".json">
         </div>
 
-        <!-- Action Bar Row 1: Actions -->
         <div class="flex flex-wrap justify-center items-center gap-4 mb-4">
             <button id="add-release-btn" class="flex items-center bg-indigo-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-indigo-700 transition-colors duration-300">
                 <i data-lucide="plus-circle" class="mr-2 h-5 w-5"></i>
@@ -197,9 +188,7 @@
             </button>
         </div>
 
-        <!-- Action Bar Row 2: View / Filter / Zoom -->
         <div class="flex flex-wrap justify-center items-center gap-4 mb-8">
-            <!-- View Mode Selector -->
             <div class="relative">
                 <div class="flex items-center bg-white dark:bg-gray-800 rounded-lg shadow-sm border dark:border-gray-600 overflow-hidden">
                     <div class="px-3 bg-gray-50 dark:bg-gray-700 border-r border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-300">
@@ -214,14 +203,12 @@
                 </div>
             </div>
             
-             <!-- Filters -->
              <div class="relative">
                 <button id="app-filter-btn" class="flex items-center bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-semibold py-2 px-4 rounded-lg shadow-sm border dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">
                     <i data-lucide="layers" class="mr-2 h-5 w-5"></i>
                     Filter Apps
                 </button>
                 <div id="app-filter-dropdown" class="hidden absolute z-30 mt-2 w-64 bg-white dark:bg-gray-800 rounded-md shadow-lg border dark:border-gray-600 p-2 space-y-1 max-h-60 overflow-y-auto">
-                    <!-- Checkboxes will be populated here by JS -->
                 </div>
             </div>
 
@@ -231,7 +218,6 @@
                     Filter Squads
                 </button>
                 <div id="squad-filter-dropdown" class="hidden absolute z-30 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg border dark:border-gray-600 p-2 space-y-1">
-                    <!-- Checkboxes will be populated here by JS -->
                 </div>
             </div>
 
@@ -241,19 +227,16 @@
                     Filter Env
                 </button>
                 <div id="env-filter-dropdown" class="hidden absolute z-30 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg border dark:border-gray-600 p-2 space-y-1">
-                    <!-- Checkboxes will be populated here by JS -->
                 </div>
             </div>
 
-            <!-- Status Filter -->
             <div class="relative">
                 <button id="status-filter-btn" class="flex items-center bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-semibold py-2 px-4 rounded-lg shadow-sm border dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">
                     <i data-lucide="activity" class="mr-2 h-5 w-5"></i>
                     Filter Status
                 </button>
                 <div id="status-filter-dropdown" class="hidden absolute z-30 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg border dark:border-gray-600 p-2 space-y-1">
-                    <!-- Checkboxes will be populated here by JS -->
-                </div>
+                    </div>
             </div>
             
             <button id="toggle-version-btn" class="flex items-center bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-semibold py-2 px-4 rounded-lg shadow-sm border dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">
@@ -261,7 +244,6 @@
                 Labels
             </button>
             
-            <!-- Zoom Controls -->
             <div class="flex gap-2 ml-2">
                 <button id="zoom-out-btn" class="p-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg shadow-sm hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors" title="Zoom Out">
                     <i data-lucide="zoom-out" class="h-5 w-5"></i>
@@ -273,26 +255,20 @@
         </div>
 
 
-        <!-- Roadmap Container -->
         <div id="roadmap-container" class="space-y-12">
-            <!-- Empty State -->
             <div id="empty-state" class="hidden text-center py-16 bg-white dark:bg-gray-800 rounded-lg shadow-sm border dark:border-gray-700">
                 <i data-lucide="calendar-x" class="mx-auto h-16 w-16 text-gray-400"></i>
                 <h3 class="mt-4 text-xl font-semibold text-gray-900 dark:text-white">No Releases Found</h3>
-                <p class="mt-1 text-gray-500 dark:text-gray-400">Click "Add New Release" or "Import JSON" to start building your roadmap.</p>
+                <p class="mt-1 text-gray-500 dark:text-gray-400">Click "Add New Release" or "Load / Merge" to start.</p>
             </div>
-
-            <!-- Roadmap content will be dynamically inserted here -->
         </div>
 
-        <!-- App Version Footer -->
         <footer class="mt-12 border-t border-gray-200 dark:border-gray-700 pt-6 text-center text-sm text-gray-500 dark:text-gray-400">
-            <p>App Version 251224.1300 - by GM</p>
+            <p>App Version 251224.1400 (Smart Merge Enabled) - by GM</p>
         </footer>
 
     </div>
 
-    <!-- Add/Edit Release Modal -->
     <div id="release-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
         <div id="modal-content" class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl overflow-hidden transform scale-95 border dark:border-gray-700">
             <div class="flex justify-between items-center p-5 bg-gray-100 dark:bg-gray-750 border-b dark:border-gray-700">
@@ -303,6 +279,8 @@
             </div>
             <form id="release-form" class="p-6 space-y-4">
                 <input type="hidden" id="release-id">
+                <input type="hidden" id="is-archived">
+                <input type="hidden" id="last-updated">
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -410,7 +388,6 @@
                          <label for="predecessor-id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Depends On (Predecessor)</label>
                          <select id="predecessor-id" class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                              <option value="">None</option>
-                             <!-- Options will be populated dynamically -->
                          </select>
                     </div>
                 </div>
@@ -422,7 +399,7 @@
 
                 <div class="flex justify-between pt-4">
                     <div class="flex space-x-3">
-                        <button type="button" id="delete-btn-modal" class="hidden bg-red-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">Delete</button>
+                        <button type="button" id="archive-btn-modal" class="hidden bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 font-semibold py-2 px-4 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">Archive</button>
                          <button type="button" id="duplicate-btn-modal" class="hidden bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-600 transition-colors">Duplicate</button>
                     </div>
                     <div class="flex space-x-3">
@@ -434,19 +411,21 @@
         </div>
     </div>
     
-    <!-- Import Confirmation Modal -->
     <div id="import-confirm-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-md p-6 border dark:border-gray-700">
-            <h2 class="text-xl font-bold text-gray-900 dark:text-white">Confirm Import</h2>
-            <p class="mt-2 text-gray-600 dark:text-gray-300">Are you sure you want to import this file? This will overwrite all existing roadmap data.</p>
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white">Smart Merge</h2>
+            <p class="mt-2 text-gray-600 dark:text-gray-300">This will compare the uploaded file with your current roadmap.</p>
+            <ul class="list-disc list-inside mt-2 text-sm text-gray-500 dark:text-gray-400">
+                <li>New releases in the file will be added.</li>
+                <li>Conflicting releases will strictly use the <b>Newest Timestamp</b> (your changes will be kept if they are newer).</li>
+            </ul>
             <div class="flex justify-end gap-4 mt-6">
                 <button id="import-cancel-btn" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">Cancel</button>
-                <button id="import-confirm-btn" class="bg-red-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">Confirm & Overwrite</button>
+                <button id="import-merge-btn" class="bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">Merge Changes</button>
             </div>
         </div>
     </div>
 
-    <!-- Reset Confirmation Modal -->
     <div id="reset-confirm-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-md p-6 border dark:border-gray-700">
             <div class="flex items-center gap-3 mb-2">
@@ -455,7 +434,7 @@
                 </div>
                 <h2 class="text-xl font-bold text-gray-900 dark:text-white">Reset Roadmap</h2>
             </div>
-            <p class="mt-2 text-gray-600 dark:text-gray-300">Are you sure you want to clear all data? This action cannot be undone and you will lose all current release information.</p>
+            <p class="mt-2 text-gray-600 dark:text-gray-300">Are you sure you want to clear all data? This cannot be undone.</p>
             <div class="flex justify-end gap-4 mt-6">
                 <button id="reset-cancel-btn" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">Cancel</button>
                 <button id="reset-confirm-btn" class="bg-red-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">Yes, Clear Data</button>
@@ -463,8 +442,7 @@
         </div>
     </div>
 
-     <!-- ADO Import Modal -->
-    <div id="ado-import-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+     <div id="ado-import-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl overflow-hidden border dark:border-gray-700">
             <div class="flex justify-between items-center p-5 bg-gray-100 dark:bg-gray-750 border-b dark:border-gray-700">
                 <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Import from Azure DevOps</h2>
@@ -498,38 +476,29 @@
     </div>
     
     <script>
-        // Wrap everything in a closure that waits for DOM ready
         document.addEventListener('DOMContentLoaded', () => {
             
             // --- Application State ---
             let currentReleases = [];
             let releasesToImport = null;
-            // Expanded Zoom Factors
             const ZOOM_FACTORS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
-            let currentZoomIndex = 2; // Default to 1x zoom (ZOOM_FACTORS[2])
+            let currentZoomIndex = 2;
             let dragState = { active: false };
             let isInitialLoad = true;
             
-            // Define logical orders
             const allSquads = ["Squad GB", "Squad GG", "Squad GM", "Squad MP", "Squad SA", "Squad SH", "Squad 14", "Other"];
             const allEnvironments = ["Prod", "Test", "Dev1", "Dev2", "Dev3", "Dev6", "Dev7", "Other"];
-            // Status definitions
             const allStatuses = ["planned", "inprogress", "deployed", "rolledback"];
-            const statusLabels = {
-                'planned': 'Planned',
-                'inprogress': 'In Progress',
-                'deployed': 'Deployed',
-                'rolledback': 'Rolled Back'
-            };
+            const statusLabels = { 'planned': 'Planned', 'inprogress': 'In Progress', 'deployed': 'Deployed', 'rolledback': 'Rolled Back' };
             
             let selectedSquads = [...allSquads];
             let selectedEnvironments = [...allEnvironments];
-            let selectedApplications = []; // Populated on load
+            let selectedApplications = [];
             let selectedStatuses = [...allStatuses];
+            let showArchived = false; // Default to hidden
             
-            // View Mode State
-            let currentViewMode = 'application'; // 'application', 'squad', 'environment'
-            let showReleaseVersion = false; // Toggle state
+            let currentViewMode = 'application';
+            let showReleaseVersion = false;
 
             // --- DOM Elements ---
             const roadmapContainer = document.getElementById('roadmap-container');
@@ -539,14 +508,14 @@
             const modalTitle = document.getElementById('modal-title');
             const releaseForm = document.getElementById('release-form');
             const releaseIdInput = document.getElementById('release-id');
-            const deleteBtnModal = document.getElementById('delete-btn-modal');
+            const archiveBtnModal = document.getElementById('archive-btn-modal'); // Renamed
             const duplicateBtnModal = document.getElementById('duplicate-btn-modal');
             const exportBtn = document.getElementById('export-btn');
             const importBtn = document.getElementById('import-btn');
             const importFileInput = document.getElementById('import-file-input');
             
             const importConfirmModal = document.getElementById('import-confirm-modal');
-            const importConfirmBtn = document.getElementById('import-confirm-btn');
+            const importMergeBtn = document.getElementById('import-merge-btn'); // Renamed
             const importCancelBtn = document.getElementById('import-cancel-btn');
 
             const openAdoLinkBtn = document.getElementById('open-ado-link-btn');
@@ -582,7 +551,7 @@
             const parseAdoJsonBtn = document.getElementById('parse-ado-json-btn');
 
 
-            // --- Date Calculation Helpers ---
+            // --- Date Helpers ---
             function getTimelineDateRange(releases) {
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
@@ -615,61 +584,51 @@
             }
             
             function findFirstMonday(year, month) {
-                // month is 0-indexed (0 for Jan, 1 for Feb, etc.)
                 for (let day = 1; day <= 7; day++) {
                     const d = new Date(year, month, day);
-                    if (d.getDay() === 1) { // 1 is Monday
-                        return d;
-                    }
+                    if (d.getDay() === 1) return d;
                 }
             }
 
-            // --- Dark Mode Logic ---
+            // --- Dark Mode ---
             function toggleDarkMode() {
                 const isDark = document.documentElement.classList.toggle('dark');
                 localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
             }
-
             function initDarkMode() {
-                if (localStorage.getItem('darkMode') === 'enabled') {
-                    document.documentElement.classList.add('dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                }
+                if (localStorage.getItem('darkMode') === 'enabled') document.documentElement.classList.add('dark');
+                else document.documentElement.classList.remove('dark');
             }
 
             // --- Rendering Logic ---
             function renderRoadmap(releases) {
-                if (releases.length === 0) {
+                // Filter Logic including Archive Check
+                const releasesToRender = releases.filter(r => 
+                    selectedSquads.includes(r.squad) && 
+                    selectedEnvironments.includes(r.environment) &&
+                    selectedApplications.includes(r.applicationName) &&
+                    selectedStatuses.includes(r.status) &&
+                    (showArchived ? true : r.isArchived !== true) // Default: Hide archived
+                );
+
+                if (releasesToRender.length === 0) {
                      emptyState.classList.remove('hidden');
-                     emptyState.querySelector('p').textContent = 'Click "Add New Release" or "Import JSON" to start building your roadmap.';
+                     emptyState.querySelector('p').textContent = 'Click "Add New Release" or "Load / Merge" to start.';
                      roadmapContainer.innerHTML = '';
                      return;
                 }
                 emptyState.classList.add('hidden');
                 
-                // Save scroll position
                 const scrollContainer = document.querySelector('.gantt-chart-container.overflow-x-auto');
                 let previousScrollLeft = 0;
-                if (scrollContainer) {
-                    previousScrollLeft = scrollContainer.scrollLeft;
-                }
+                if (scrollContainer) previousScrollLeft = scrollContainer.scrollLeft;
                 
-                // Global Filter Logic
-                const releasesToRender = releases.filter(r => 
-                    selectedSquads.includes(r.squad) && 
-                    selectedEnvironments.includes(r.environment) &&
-                    selectedApplications.includes(r.applicationName) &&
-                    selectedStatuses.includes(r.status)
-                );
-                
-                const { minDate, maxDate } = getTimelineDateRange(releases); 
+                const { minDate, maxDate } = getTimelineDateRange(releasesToRender); 
                 
                 const timelineStart = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
                 const timelineEnd = new Date(maxDate.getFullYear(), maxDate.getMonth() + 2, 0);
                 const totalDays = (timelineEnd - timelineStart) / (1000 * 60 * 60 * 24);
 
-                // --- Grouping Logic ---
                 let groupsToRender = []; 
                 let groupLabel = "";     
                 let groupingKey = "";    
@@ -704,7 +663,6 @@
                     return acc;
                 }, {});
 
-                // Timeline Header Generation
                 let headerHtml = '';
                 const months = [];
                 let currentMonth = new Date(timelineStart);
@@ -719,24 +677,20 @@
                 const baseMonthWidth = 150;
                 const totalTimelineWidth = months.length * baseMonthWidth * ZOOM_FACTORS[currentZoomIndex];
 
-                // Sprint Header Generation
+                // Sprint Headers
                 let sprintHeaderHtml = '';
                 const anchorDate = new Date('2026-01-28T00:00:00');
                 const oneDayMs = 1000 * 60 * 60 * 24;
                 const sprintMs = 14 * oneDayMs;
-
                 const startDiffMs = timelineStart - anchorDate;
                 const sprintsFromAnchor = Math.floor(startDiffMs / sprintMs);
-                
                 let sprintIterator = new Date(anchorDate.getTime() + (sprintsFromAnchor * sprintMs));
 
                 while (sprintIterator < timelineEnd) {
                     const sprintEnd = new Date(sprintIterator.getTime() + sprintMs);
-                    
                     if (sprintEnd > timelineStart) {
                         const sprintIndex = Math.floor((sprintIterator - anchorDate) / sprintMs);
                         const sprintNum = ((sprintIndex % 13) + 13) % 13 + 1;
-                        
                         const sprintLeftOffset = (sprintIterator - timelineStart) / oneDayMs;
                         const sprintLeftPct = (sprintLeftOffset / totalDays) * 100;
                         const sprintWidthPct = (14 / totalDays) * 100;
@@ -750,14 +704,8 @@
                              textColor = 'text-indigo-900 dark:text-indigo-100';
                              borderColor = 'border-indigo-400 dark:border-indigo-600';
                         }
-                        
                         const sprintEndDateDisplay = new Date(sprintEnd.getTime() - oneDayMs);
-
-                        sprintHeaderHtml += `<div class="absolute h-full flex items-center justify-center text-xs font-semibold border-r ${borderColor} ${bgColor} ${textColor} truncate" 
-                            style="left: ${sprintLeftPct}%; width: ${sprintWidthPct}%; box-sizing: border-box;" 
-                            title="Sprint ${sprintNum} (${sprintIterator.toLocaleDateString()} - ${sprintEndDateDisplay.toLocaleDateString()})">
-                            Sprint ${sprintNum}
-                        </div>`;
+                        sprintHeaderHtml += `<div class="absolute h-full flex items-center justify-center text-xs font-semibold border-r ${borderColor} ${bgColor} ${textColor} truncate" style="left: ${sprintLeftPct}%; width: ${sprintWidthPct}%; box-sizing: border-box;" title="Sprint ${sprintNum}">${sprintNum}</div>`;
                     }
                     sprintIterator = new Date(sprintIterator.getTime() + sprintMs);
                 }
@@ -767,23 +715,18 @@
                 let weekIterator = new Date(timelineStart);
                 let dayOfWeek = weekIterator.getDay();
                 let daysUntilMonday = (1 - dayOfWeek + 7) % 7;
-                if (daysUntilMonday > 0) {
-                    weekIterator.setDate(weekIterator.getDate() + daysUntilMonday);
-                }
+                weekIterator.setDate(weekIterator.getDate() + daysUntilMonday);
 
                 while (weekIterator < timelineEnd) {
-                    const weekOffsetDays = (weekIterator - timelineStart) / (1000 * 60 * 60 * 24);
+                    const weekOffsetDays = (weekIterator - timelineStart) / oneDayMs;
                     const leftPercentage = (weekOffsetDays / totalDays) * 100;
-
                     if (leftPercentage >= 0 && leftPercentage <= 100) {
-                        const dayOfMonth = weekIterator.getDate();
-                        weekHeaderHtml += `<div class="absolute text-xs text-gray-500 dark:text-gray-500" style="left: ${leftPercentage}%; transform: translateX(-50%);">${dayOfMonth}</div>`;
+                        weekHeaderHtml += `<div class="absolute text-xs text-gray-500 dark:text-gray-500" style="left: ${leftPercentage}%; transform: translateX(-50%);">${weekIterator.getDate()}</div>`;
                         weekGridHtml += `<div class="absolute h-full w-px grid-line-vertical" style="left: ${leftPercentage}%; z-index: 1;"></div>`;
                     }
                     weekIterator.setDate(weekIterator.getDate() + 7);
                 }
 
-                // Lane Generation
                 let sideBarHtml = '';
                 let lanesHtml = '';
                 
@@ -821,24 +764,25 @@
                     groupReleases.forEach(release => {
                         const startDate = new Date(release.startDate + 'T00:00:00');
                         const endDate = new Date(release.endDate + 'T00:00:00');
-                        const startOffset = (startDate - timelineStart) / (1000 * 60 * 60 * 24);
-                        const duration = Math.max(1, (endDate - startDate) / (1000 * 60 * 60 * 24) + 1);
+                        const startOffset = (startDate - timelineStart) / oneDayMs;
+                        const duration = Math.max(1, (endDate - startDate) / oneDayMs + 1);
                         const left = (startOffset / totalDays) * 100;
                         const width = (duration / totalDays) * 100;
                         const top = (releaseRowMap.get(release.id) || 0) * 38 + 6;
                         
                         const versionLabel = showReleaseVersion ? `<span class="absolute left-1 top-1/2 -translate-y-1/2 text-xs font-bold text-white truncate w-full px-1 pointer-events-none drop-shadow-md">${release.releaseVersion}</span>` : '';
+                        const opacityClass = release.isArchived ? 'opacity-50 grayscale' : '';
 
                         releaseBarsHtml += `
-                            <div class="gantt-release-bar group absolute h-7" style="left: ${left}%; width: ${width}%; top: ${top}px; z-index: 10;" data-id="${release.id}">
+                            <div class="gantt-release-bar group absolute h-7 ${opacityClass}" style="left: ${left}%; width: ${width}%; top: ${top}px; z-index: 10;" data-id="${release.id}">
                                  <div class="bar-content h-full w-full rounded shadow-sm relative overflow-hidden" style="background-color: ${release.color || '#818cf8'};">
                                     ${versionLabel}
                                  </div>
                                  <div class="resize-handle left-0" data-direction="left"></div>
                                  <div class="resize-handle right-0" data-direction="right"></div>
                                 <div class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-max max-w-xs bg-gray-800 dark:bg-gray-700 text-white text-xs rounded-lg px-3 py-1 z-20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
-                                    <p class="font-bold">${release.environment ? `${release.environment}: ` : ''}${release.projectName ? `${release.projectName}: ` : ''}${release.releaseVersion}</p>
-                                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800 dark:border-t-gray-700"></div>
+                                    <p class="font-bold">${release.environment}: ${release.projectName || ''} ${release.releaseVersion}</p>
+                                    ${release.isArchived ? '<p class="text-red-300">(Archived)</p>' : ''}
                                 </div>
                             </div>`;
                     });
@@ -850,37 +794,19 @@
                 today.setHours(0,0,0,0);
                 let todayMarkerHtml = '';
                 if (today >= timelineStart && today <= timelineEnd) {
-                    const todayOffset = (today - timelineStart) / (1000 * 60 * 60 * 24);
-                    const todayLeft = (todayOffset / totalDays) * 100;
-                    todayMarkerHtml = `<div id="today-marker" class="absolute top-0 h-full" style="left: ${todayLeft}%; z-index: 5;" title="${today.toLocaleDateString()}">
-                        <div class="w-px h-full today-line"></div>
-                        <div class="absolute -top-5 -translate-x-1/2 text-xs font-semibold text-red-500 bg-white dark:bg-gray-800 px-1 rounded">Today</div>
-                    </div>`;
+                    const todayLeft = ((today - timelineStart) / oneDayMs / totalDays) * 100;
+                    todayMarkerHtml = `<div id="today-marker" class="absolute top-0 h-full" style="left: ${todayLeft}%; z-index: 5;" title="${today.toLocaleDateString()}"><div class="w-px h-full today-line"></div><div class="absolute -top-5 -translate-x-1/2 text-xs font-semibold text-red-500 bg-white dark:bg-gray-800 px-1 rounded">Today</div></div>`;
                 }
 
                 let seasonMarkersHtml = '';
                 const startYear = timelineStart.getFullYear();
                 const endYear = timelineEnd.getFullYear();
-
                 for (let year = startYear; year <= endYear; year++) {
-                    const firstMondayFeb = findFirstMonday(year, 1); 
-                    const firstMondayAug = findFirstMonday(year, 7); 
-
-                    const markers = [
-                        { date: firstMondayFeb, label: 'SS', color: '#2563eb' },
-                        { date: firstMondayAug, label: 'AW', color: '#2563eb' } 
-                    ];
-
+                    const markers = [{ date: findFirstMonday(year, 1), label: 'SS', color: '#2563eb' }, { date: findFirstMonday(year, 7), label: 'AW', color: '#2563eb' }];
                     markers.forEach(marker => {
                         if (marker.date >= timelineStart && marker.date <= timelineEnd) {
-                            const offset = (marker.date - timelineStart) / (1000 * 60 * 60 * 24);
-                            const left = (offset / totalDays) * 100;
-                            seasonMarkersHtml += `
-                                <div class="absolute top-0 h-full" style="left: ${left}%; z-index: 5;" title="Start of Season: ${marker.label}">
-                                    <div class="w-px h-full" style="background-image: linear-gradient(to bottom, ${marker.color} 50%, transparent 50%); background-size: 1px 8px;"></div>
-                                    <div class="absolute -top-5 -translate-x-1/2 text-xs font-semibold text-blue-600 bg-white dark:bg-gray-800 px-1 rounded">${marker.label}</div>
-                                </div>
-                            `;
+                            const left = ((marker.date - timelineStart) / oneDayMs / totalDays) * 100;
+                            seasonMarkersHtml += `<div class="absolute top-0 h-full" style="left: ${left}%; z-index: 5;"><div class="w-px h-full" style="background-image: linear-gradient(to bottom, ${marker.color} 50%, transparent 50%); background-size: 1px 8px;"></div><div class="absolute -top-5 -translate-x-1/2 text-xs font-semibold text-blue-600 bg-white dark:bg-gray-800 px-1 rounded">${marker.label}</div></div>`;
                         }
                     });
                 }
@@ -910,31 +836,21 @@
                                     ${todayMarkerHtml}
                                     ${seasonMarkersHtml}
                                     <svg id="dependency-svg-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;">
-                                        <defs>
-                                            <marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563" class="dark:fill-gray-400"></path>
-                                            </marker>
-                                        </defs>
+                                        <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563" class="dark:fill-gray-400"></path></marker></defs>
                                     </svg>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                `;
+                    </div>`;
                
                 roadmapContainer.innerHTML = ganttHtml;
                 drawDependencyLines(releasesToRender);
                 attachActionListeners();
                 
-                // Restore scroll position
                 const newScrollContainer = document.querySelector('.gantt-chart-container.overflow-x-auto');
                 if (newScrollContainer) {
-                    if (!isInitialLoad && previousScrollLeft > 0) {
-                         newScrollContainer.scrollLeft = previousScrollLeft;
-                    } else if (isInitialLoad) {
-                         centerOnToday();
-                         isInitialLoad = false;
-                    }
+                    if (!isInitialLoad && previousScrollLeft > 0) newScrollContainer.scrollLeft = previousScrollLeft;
+                    else if (isInitialLoad) { centerOnToday(); isInitialLoad = false; }
                 }
             }
             
@@ -945,7 +861,7 @@
                 svgOverlay.innerHTML = svgOverlay.querySelector('defs').outerHTML;
 
                 const isDark = document.documentElement.classList.contains('dark');
-                const strokeColor = isDark ? '#9ca3af' : '#4b5563'; // Gray-400 vs Gray-600
+                const strokeColor = isDark ? '#9ca3af' : '#4b5563'; 
 
                 releases.forEach(release => {
                     if (release.predecessorId) {
@@ -956,7 +872,6 @@
                             const containerRect = lanesContainer.getBoundingClientRect();
                             const successorRect = successorEl.getBoundingClientRect();
                             const predecessorRect = predecessorEl.getBoundingClientRect();
-                            
                             if (containerRect.width === 0) return;
 
                             const startX = predecessorRect.right - containerRect.left;
@@ -981,28 +896,19 @@
                 });
             }
             
-            // --- Save Helper Function ---
             async function saveDataToFile(blob, suggestedName, fileTypeDescription, fileExtension) {
                 try {
-                    // Try to use the native File System Access API if supported
                     if (window.showSaveFilePicker) {
                         const handle = await window.showSaveFilePicker({
                             suggestedName: suggestedName,
-                            types: [{
-                                description: fileTypeDescription,
-                                accept: { [fileTypeDescription === 'JSON File' ? 'application/json' : 'text/csv']: [fileExtension] },
-                            }],
+                            types: [{ description: fileTypeDescription, accept: { [fileTypeDescription === 'JSON File' ? 'application/json' : 'text/csv']: [fileExtension] }, }],
                         });
                         const writable = await handle.createWritable();
                         await writable.write(blob);
                         await writable.close();
-                    } else {
-                        // Fallback for browsers that don't support the API
-                        throw new Error("File System Access API not supported");
-                    }
+                    } else throw new Error("API not supported");
                 } catch (err) {
                     if (err.name !== 'AbortError') {
-                        // If API fails or isn't supported, use standard download
                         const url = URL.createObjectURL(blob);
                         const a = document.createElement('a');
                         a.href = url;
@@ -1015,78 +921,51 @@
                 }
             }
 
-            // --- Export Functions ---
             function exportToCSV() {
-                // Filter releases based on current view criteria
                 const releasesToExport = currentReleases.filter(r => 
                     selectedSquads.includes(r.squad) && 
                     selectedEnvironments.includes(r.environment) &&
                     selectedApplications.includes(r.applicationName) &&
-                    selectedStatuses.includes(r.status)
+                    selectedStatuses.includes(r.status) &&
+                    (showArchived ? true : !r.isArchived)
                 );
+                if (releasesToExport.length === 0) { alert("No data to export."); return; }
 
-                if (releasesToExport.length === 0) {
-                    alert("No data to export based on current filters.");
-                    return;
-                }
-
-                // Get filename from input
                 let filename = document.getElementById('roadmap-name-input').value.trim() || 'roadmap_export';
                 filename = filename.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '');
                 if (!filename.toLowerCase().endsWith('.csv')) filename += '.csv';
 
-                const headers = ["ID", "Application", "Project", "Version", "Environment", "Start Date", "End Date", "Status", "Squad", "ADO ID", "ADO Link", "Description"];
+                const headers = ["ID", "Application", "Project", "Version", "Environment", "Start Date", "End Date", "Status", "Squad", "ADO ID", "ADO Link", "Last Updated", "Is Archived", "Description"];
                 const csvRows = [headers.join(",")];
 
                 releasesToExport.forEach(r => {
                     const row = [
-                        r.id,
-                        `"${(r.applicationName || '').replace(/"/g, '""')}"`,
-                        `"${(r.projectName || '').replace(/"/g, '""')}"`,
-                        `"${(r.releaseVersion || '').replace(/"/g, '""')}"`,
-                        r.environment,
-                        r.startDate,
-                        r.endDate,
-                        r.status,
-                        r.squad,
-                        r.adoId || '',
-                        r.link || '',
+                        r.id, `"${(r.applicationName || '').replace(/"/g, '""')}"`, `"${(r.projectName || '').replace(/"/g, '""')}"`,
+                        `"${(r.releaseVersion || '').replace(/"/g, '""')}"`, r.environment, r.startDate, r.endDate, r.status, r.squad,
+                        r.adoId || '', r.link || '', r.lastUpdated || '', r.isArchived ? 'Yes' : 'No',
                         `"${(r.features || '').replace(/\n/g, ' ').replace(/"/g, '""')}"`
                     ];
                     csvRows.push(row.join(","));
                 });
 
-                const csvString = csvRows.join("\n");
-                const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
-                
+                const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
                 saveDataToFile(blob, filename, 'CSV File', '.csv');
             }
             
             function exportReleases() {
                 if (currentReleases.length === 0) return;
-                
-                // Get filename from input
                 let filename = document.getElementById('roadmap-name-input').value.trim() || 'roadmap';
                 filename = filename.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '');
                 if (!filename.toLowerCase().endsWith('.json')) filename += '.json';
-                
-                const dataStr = JSON.stringify(currentReleases, null, 2);
-                const dataBlob = new Blob([dataStr], { type: "application/json" });
-                
+                const dataBlob = new Blob([JSON.stringify(currentReleases, null, 2)], { type: "application/json" });
                 saveDataToFile(dataBlob, filename, 'JSON File', '.json');
             }
 
-            // --- Import CSV Logic ---
             function handleCsvFileSelect(event) {
                 const file = event.target.files[0];
                 if (!file) return;
-
                 const reader = new FileReader();
-                reader.onload = (e) => {
-                    const text = e.target.result;
-                    parseCSVAndAppend(text);
-                    event.target.value = '';
-                };
+                reader.onload = (e) => { parseCSVAndAppend(e.target.result); event.target.value = ''; };
                 reader.readAsText(file);
             }
 
@@ -1095,75 +974,39 @@
                 if (lines.length < 2) return; 
 
                 const splitCSVLine = (line) => {
-                    const matches = [];
-                    let current = '';
-                    let inQuote = false;
+                    const matches = []; let current = ''; let inQuote = false;
                     for (let i = 0; i < line.length; i++) {
                         const char = line[i];
                         if (char === '"') {
-                            if (inQuote && line[i+1] === '"') {
-                                current += '"'; 
-                                i++;
-                            } else {
-                                inQuote = !inQuote;
-                            }
-                        } else if (char === ',' && !inQuote) {
-                            matches.push(current);
-                            current = '';
-                        } else {
-                            current += char;
-                        }
+                            if (inQuote && line[i+1] === '"') { current += '"'; i++; } else inQuote = !inQuote;
+                        } else if (char === ',' && !inQuote) { matches.push(current); current = ''; } else current += char;
                     }
-                    matches.push(current);
-                    return matches;
+                    matches.push(current); return matches;
                 };
 
                 let addedCount = 0;
+                const now = new Date().toISOString();
                 for (let i = 1; i < lines.length; i++) { 
                     const line = lines[i].trim();
                     if (!line) continue;
-
                     const cols = splitCSVLine(line);
                     if (cols.length < 5) continue; 
 
-                    const newRelease = {
+                    currentReleases.push({
                         id: crypto.randomUUID(), 
-                        applicationName: cols[1] || 'Uncategorized',
-                        projectName: cols[2] || '',
-                        releaseVersion: cols[3] || '',
-                        environment: cols[4] || 'Prod',
-                        startDate: cols[5] || '',
-                        endDate: cols[6] || '',
-                        status: cols[7] || 'planned',
-                        squad: cols[8] || 'Squad GB',
-                        adoId: cols[9] || '',
-                        link: cols[10] || '',
-                        features: cols[11] || '',
-                        color: '#818cf8', 
-                        predecessorId: null 
-                    };
-                    
-                    if (!newRelease.startDate) newRelease.startDate = new Date().toISOString().split('T')[0];
-                    if (!newRelease.endDate) newRelease.endDate = new Date().toISOString().split('T')[0];
-
-                    currentReleases.push(newRelease);
+                        applicationName: cols[1] || 'Uncategorized', projectName: cols[2] || '', releaseVersion: cols[3] || '',
+                        environment: cols[4] || 'Prod', startDate: cols[5] || now.split('T')[0], endDate: cols[6] || now.split('T')[0],
+                        status: cols[7] || 'planned', squad: cols[8] || 'Squad GB', adoId: cols[9] || '', link: cols[10] || '',
+                        lastUpdated: now, isArchived: false, features: cols[13] || '', color: '#818cf8', predecessorId: null
+                    });
                     addedCount++;
                 }
-
-                if (addedCount > 0) {
-                    renderRoadmap(currentReleases);
-                    alert(`Successfully imported ${addedCount} releases.`);
-                } else {
-                    alert("No valid releases found in CSV.");
-                }
+                if (addedCount > 0) { renderRoadmap(currentReleases); alert(`Imported ${addedCount} releases.`); }
             }
 
             function exportToPNG() {
-                const element = document.getElementById('roadmap-container');
-                
-                html2canvas(element, {
-                    backgroundColor: document.documentElement.classList.contains('dark') ? '#1a202c' : '#ffffff',
-                    scale: 2 
+                html2canvas(document.getElementById('roadmap-container'), {
+                    backgroundColor: document.documentElement.classList.contains('dark') ? '#1a202c' : '#ffffff', scale: 2 
                 }).then(canvas => {
                     const link = document.createElement('a');
                     link.download = 'roadmap_snapshot.png';
@@ -1172,12 +1015,9 @@
                 });
             }
 
-            // --- Drag and Resize Logic (Standard) ---
             function initDrag(event, element, mode) {
                 event.preventDefault();
-                const ganttContainer = document.querySelector('.gantt-chart-container > div:last-child');
-                if (!ganttContainer) return;
-                const timelineHeader = ganttContainer.querySelector('.gantt-timeline-header');
+                const timelineHeader = document.querySelector('.gantt-timeline-header');
                 if (!timelineHeader) return;
                 
                 const totalTimelineWidth = timelineHeader.getBoundingClientRect().width;
@@ -1188,17 +1028,11 @@
                 const release = currentReleases.find(r => r.id === element.dataset.id);
 
                 dragState = {
-                    active: true,
-                    mode: mode,
-                    element: element,
-                    releaseId: element.dataset.id,
-                    initialX: event.clientX,
-                    pixelsPerDay: totalTimelineWidth / totalDays,
+                    active: true, mode: mode, element: element, releaseId: element.dataset.id,
+                    initialX: event.clientX, pixelsPerDay: totalTimelineWidth / totalDays,
                     initialStartDate: new Date(release.startDate + 'T00:00:00'),
-                    initialEndDate: new Date(release.endDate + 'T00:00:00'),
-                    didDrag: false
+                    initialEndDate: new Date(release.endDate + 'T00:00:00'), didDrag: false
                 };
-
                 document.addEventListener('mousemove', dragMove);
                 document.addEventListener('mouseup', dragEnd);
                 document.body.classList.add(mode === 'move' ? 'dragging' : 'resizing');
@@ -1207,31 +1041,22 @@
             function dragMove(event) {
                 if (!dragState.active) return;
                 dragState.didDrag = true;
-                const deltaX = event.clientX - dragState.initialX;
-                const dayDelta = Math.round(deltaX / dragState.pixelsPerDay);
+                const dayDelta = Math.round((event.clientX - dragState.initialX) / dragState.pixelsPerDay);
                 const release = currentReleases.find(r => r.id === dragState.releaseId);
                 if (!release) return;
 
-                let newStartDate = new Date(dragState.initialStartDate.getTime());
-                let newEndDate = new Date(dragState.initialEndDate.getTime());
+                let newStart = new Date(dragState.initialStartDate.getTime());
+                let newEnd = new Date(dragState.initialEndDate.getTime());
 
-                if (dragState.mode === 'move') {
-                    newStartDate.setDate(newStartDate.getDate() + dayDelta);
-                    newEndDate.setDate(newEndDate.getDate() + dayDelta);
-                } else if (dragState.mode === 'resize-right') {
-                    newEndDate.setDate(newEndDate.getDate() + dayDelta);
-                } else if (dragState.mode === 'resize-left') {
-                    newStartDate.setDate(newStartDate.getDate() + dayDelta);
-                }
+                if (dragState.mode === 'move') { newStart.setDate(newStart.getDate() + dayDelta); newEnd.setDate(newEnd.getDate() + dayDelta); }
+                else if (dragState.mode === 'resize-right') newEnd.setDate(newEnd.getDate() + dayDelta);
+                else if (dragState.mode === 'resize-left') newStart.setDate(newStart.getDate() + dayDelta);
 
-                if (newEndDate < newStartDate) {
-                    if (dragState.mode === 'resize-right') newEndDate = newStartDate;
-                    else newStartDate = newEndDate;
-                }
+                if (newEnd < newStart) { if (dragState.mode === 'resize-right') newEnd = newStart; else newStart = newEnd; }
 
-                release.startDate = newStartDate.toISOString().split('T')[0];
-                release.endDate = newEndDate.toISOString().split('T')[0];
-                
+                release.startDate = newStart.toISOString().split('T')[0];
+                release.endDate = newEnd.toISOString().split('T')[0];
+                release.lastUpdated = new Date().toISOString(); // Update timestamp on drag
                 updateBarPosition(dragState.element, release);
             }
 
@@ -1252,10 +1077,8 @@
                     const release = currentReleases.find(r => r.id === dragState.releaseId);
                     if (release) openModal(release);
                 }
-
                 dragState = { active: false }; 
             }
-
 
             function updateBarPosition(element, release) {
                 const { minDate, maxDate } = getTimelineDateRange(currentReleases);
@@ -1264,37 +1087,30 @@
                 const totalDays = (timelineEnd - timelineStart) / (1000 * 60 * 60 * 24);
                 const startDate = new Date(release.startDate + 'T00:00:00');
                 const endDate = new Date(release.endDate + 'T00:00:00');
-                const startOffset = (startDate - timelineStart) / (1000 * 60 * 60 * 24);
-                const duration = Math.max(1, (endDate - startDate) / (1000 * 60 * 60 * 24) + 1);
-                element.style.left = `${(startOffset / totalDays) * 100}%`;
-                element.style.width = `${(duration / totalDays) * 100}%`;
+                element.style.left = `${((startDate - timelineStart) / (1000*60*60*24) / totalDays) * 100}%`;
+                element.style.width = `${(Math.max(1, (endDate - startDate) / (1000*60*60*24) + 1) / totalDays) * 100}%`;
                 drawDependencyLines(currentReleases);
             }
 
-            // --- Modal Logic ---
             function openModal(prefillData = null) {
                 releaseForm.reset();
-                deleteBtnModal.classList.add('hidden');
+                archiveBtnModal.classList.add('hidden');
                 duplicateBtnModal.classList.add('hidden');
-
                 const predecessorSelect = document.getElementById('predecessor-id');
                 predecessorSelect.innerHTML = '<option value="">None</option>';
                 
                 const currentId = prefillData && prefillData.id ? prefillData.id : null;
-
-                currentReleases
-                    .filter(r => r.id !== currentId)
-                    .sort((a,b) => a.releaseVersion.localeCompare(b.releaseVersion))
-                    .forEach(r => {
-                        const option = document.createElement('option');
-                        option.value = r.id;
-                        option.textContent = `${r.applicationName} - ${r.releaseVersion}`;
-                        predecessorSelect.appendChild(option);
-                    });
+                currentReleases.filter(r => r.id !== currentId && !r.isArchived).sort((a,b) => a.releaseVersion.localeCompare(b.releaseVersion)).forEach(r => {
+                    const option = document.createElement('option');
+                    option.value = r.id; option.textContent = `${r.applicationName} - ${r.releaseVersion}`;
+                    predecessorSelect.appendChild(option);
+                });
 
                 if (prefillData) {
-                     modalTitle.textContent = prefillData.id ? 'Edit Release' : 'Add New Release';
+                    modalTitle.textContent = prefillData.id ? 'Edit Release' : 'Add New Release';
                     releaseIdInput.value = prefillData.id || '';
+                    document.getElementById('is-archived').value = prefillData.isArchived || 'false';
+                    document.getElementById('last-updated').value = prefillData.lastUpdated || '';
                     document.getElementById('application-name').value = prefillData.applicationName || 'NEP - Core HR';
                     document.getElementById('project-name').value = prefillData.projectName || '';
                     document.getElementById('release-version').value = prefillData.releaseVersion || '';
@@ -1309,8 +1125,11 @@
                     document.getElementById('features').value = prefillData.features || '';
                     predecessorSelect.value = prefillData.predecessorId || '';
                     if(prefillData.id) {
-                        deleteBtnModal.classList.remove('hidden');
+                        archiveBtnModal.classList.remove('hidden');
                         duplicateBtnModal.classList.remove('hidden');
+                        // If it's archived, show Restore button logic if needed, but for now just Archive button
+                        if (prefillData.isArchived) archiveBtnModal.textContent = "Restore";
+                        else archiveBtnModal.textContent = "Archive";
                     }
                 } else {
                     modalTitle.textContent = 'Add a New Release';
@@ -1320,10 +1139,7 @@
                     document.getElementById('environment').value = 'Prod';
                 }
                 modal.classList.remove('hidden');
-                setTimeout(() => {
-                    modal.classList.remove('opacity-0');
-                    modalContent.classList.remove('scale-95');
-                }, 10);
+                setTimeout(() => { modal.classList.remove('opacity-0'); modalContent.classList.remove('scale-95'); }, 10);
             }
 
             function closeModal() {
@@ -1332,7 +1148,6 @@
                 setTimeout(() => modal.classList.add('hidden'), 300);
             }
 
-            // --- Import/Export Logic ---
             function handleFileSelect(event) {
                 const file = event.target.files[0];
                 if (!file) return;
@@ -1344,115 +1159,113 @@
                         if (!Array.isArray(data)) throw new Error("JSON is not an array.");
                         releasesToImport = data;
                         importConfirmModal.classList.remove('hidden');
-                    } catch (error) {
-                        console.error("Error parsing JSON:", error);
-                    }
+                    } catch (error) { console.error("Error parsing JSON:", error); }
                 };
                 reader.readAsText(file);
             }
 
+            // --- SMART MERGE LOGIC ---
             function importReleases() {
                 if (!releasesToImport) return;
+                
+                // Map current releases by ID for O(1) lookup
+                const currentMap = new Map(currentReleases.map(r => [r.id, r]));
+                let updatedCount = 0;
+                let addedCount = 0;
+
+                releasesToImport.forEach(incoming => {
+                    // Ensure incoming has a timestamp
+                    if (!incoming.lastUpdated) incoming.lastUpdated = new Date(0).toISOString(); // Oldest possible if missing
+
+                    if (currentMap.has(incoming.id)) {
+                        const current = currentMap.get(incoming.id);
+                        const currentParams = current.lastUpdated ? new Date(current.lastUpdated).getTime() : 0;
+                        const incomingParams = new Date(incoming.lastUpdated).getTime();
+
+                        // Strategy: Newest Wins
+                        if (incomingParams > currentParams) {
+                            currentMap.set(incoming.id, incoming); // Overwrite with newer
+                            updatedCount++;
+                        }
+                        // Else: Keep current (it's newer or same)
+                    } else {
+                        currentMap.set(incoming.id, incoming); // Add new
+                        addedCount++;
+                    }
+                });
+
+                currentReleases = Array.from(currentMap.values());
+                
                 importConfirmModal.classList.add('hidden');
-                currentReleases = releasesToImport;
                 isInitialLoad = true; 
                 renderRoadmap(currentReleases);
                 releasesToImport = null;
                 importFileInput.value = '';
+                alert(`Merge Complete:\n- Added ${addedCount} new items\n- Updated ${updatedCount} items based on newer timestamps.`);
             }
 
             function centerOnToday() {
                 const todayMarker = document.getElementById('today-marker');
                 const scrollContainer = document.querySelector('.gantt-chart-container.overflow-x-auto');
                 if (!todayMarker || !scrollContainer) return;
+                setTimeout(() => { scrollContainer.scrollLeft = todayMarker.offsetLeft - (scrollContainer.clientWidth / 2); }, 100);
+            }
 
-                const markerLeftPosition = todayMarker.offsetLeft;
-                const containerVisibleWidth = scrollContainer.clientWidth;
+            // --- Filters Population ---
+            function populateFilters() {
+                const makeCb = (val, labelText, container, list, cbFunc) => {
+                    const label = document.createElement('label');
+                    label.className = 'flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 p-1 rounded';
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox'; checkbox.value = val; checkbox.checked = true;
+                    checkbox.className = 'rounded text-indigo-600 focus:ring-indigo-500';
+                    checkbox.addEventListener('change', cbFunc);
+                    label.appendChild(checkbox); label.appendChild(document.createTextNode(labelText));
+                    container.appendChild(label);
+                };
+
+                // Squads
+                allSquads.forEach(s => makeCb(s, s, squadFilterDropdown, selectedSquads, () => {
+                    selectedSquads = Array.from(squadFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
+                    renderRoadmap(currentReleases);
+                }));
+
+                // Env
+                allEnvironments.forEach(e => makeCb(e, e, envFilterDropdown, selectedEnvironments, () => {
+                    selectedEnvironments = Array.from(envFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
+                    renderRoadmap(currentReleases);
+                }));
+
+                // Status (+ Archive Toggle)
+                allStatuses.forEach(s => makeCb(s, statusLabels[s], statusFilterDropdown, selectedStatuses, () => {
+                    selectedStatuses = Array.from(statusFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
+                    renderRoadmap(currentReleases);
+                }));
                 
-                setTimeout(() => {
-                    scrollContainer.scrollLeft = markerLeftPosition - (containerVisibleWidth / 2);
-                }, 100);
-            }
-
-            function populateSquadFilter() {
-                allSquads.forEach(squad => {
-                    const label = document.createElement('label');
-                    label.className = 'flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 p-1 rounded';
-                    const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.value = squad;
-                    checkbox.checked = true;
-                    checkbox.className = 'rounded text-indigo-600 focus:ring-indigo-500';
-                    checkbox.addEventListener('change', () => {
-                        selectedSquads = Array.from(squadFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
-                        renderRoadmap(currentReleases);
-                    });
-                    label.appendChild(checkbox);
-                    label.appendChild(document.createTextNode(squad));
-                    squadFilterDropdown.appendChild(label);
-                });
-            }
-
-            function populateEnvFilter() {
-                 allEnvironments.forEach(env => {
-                    const label = document.createElement('label');
-                    label.className = 'flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 p-1 rounded';
-                    const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.value = env;
-                    checkbox.checked = true;
-                    checkbox.className = 'rounded text-indigo-600 focus:ring-indigo-500';
-                    checkbox.addEventListener('change', () => {
-                        selectedEnvironments = Array.from(envFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
-                        renderRoadmap(currentReleases);
-                    });
-                    label.appendChild(checkbox);
-                    label.appendChild(document.createTextNode(env));
-                    envFilterDropdown.appendChild(label);
-                });
-            }
-
-            function populateStatusFilter() {
-                 allStatuses.forEach(status => {
-                    const label = document.createElement('label');
-                    label.className = 'flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 p-1 rounded';
-                    const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.value = status;
-                    checkbox.checked = true;
-                    checkbox.className = 'rounded text-indigo-600 focus:ring-indigo-500';
-                    checkbox.addEventListener('change', () => {
-                        selectedStatuses = Array.from(statusFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
-                        renderRoadmap(currentReleases);
-                    });
-                    label.appendChild(checkbox);
-                    label.appendChild(document.createTextNode(statusLabels[status] || status));
-                    statusFilterDropdown.appendChild(label);
-                });
-            }
-
-            function populateAppFilter() {
-                const appSelect = document.getElementById('application-name');
-                const allApps = Array.from(appSelect.options).map(opt => opt.value);
+                // Add "Show Archived" separator and toggle to Status Dropdown
+                const div = document.createElement('div');
+                div.className = "border-t border-gray-200 dark:border-gray-600 my-1";
+                statusFilterDropdown.appendChild(div);
                 
+                const label = document.createElement('label');
+                label.className = 'flex items-center space-x-2 text-sm text-red-600 dark:text-red-400 cursor-pointer hover:bg-red-50 dark:hover:bg-red-900/20 p-1 rounded font-semibold';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox'; checkbox.checked = false;
+                checkbox.className = 'rounded text-red-600 focus:ring-red-500';
+                checkbox.addEventListener('change', (e) => {
+                    showArchived = e.target.checked;
+                    renderRoadmap(currentReleases);
+                });
+                label.appendChild(checkbox); label.appendChild(document.createTextNode("Show Archived"));
+                statusFilterDropdown.appendChild(label);
+
+                // Apps
+                const allApps = Array.from(document.getElementById('application-name').options).map(o => o.value);
                 selectedApplications = [...allApps];
-
-                allApps.forEach(app => {
-                    const label = document.createElement('label');
-                    label.className = 'flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 p-1 rounded';
-                    const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.value = app;
-                    checkbox.checked = true;
-                    checkbox.className = 'rounded text-indigo-600 focus:ring-indigo-500';
-                    checkbox.addEventListener('change', () => {
-                        selectedApplications = Array.from(appFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
-                        renderRoadmap(currentReleases);
-                    });
-                    label.appendChild(checkbox);
-                    label.appendChild(document.createTextNode(app));
-                    appFilterDropdown.appendChild(label);
-                });
+                allApps.forEach(a => makeCb(a, a, appFilterDropdown, selectedApplications, () => {
+                    selectedApplications = Array.from(appFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
+                    renderRoadmap(currentReleases);
+                }));
             }
             
             function stripHtml(html){
@@ -1463,47 +1276,23 @@
             // --- Event Listeners ---
             function attachActionListeners() {
                 lucide.createIcons();
-                
                 const scrollContainer = document.querySelector('.gantt-chart-container.overflow-x-auto');
                 if (scrollContainer) {
                     let panState = {};
-
                     const startPanning = (e) => {
                         if (e.target.closest('.gantt-release-bar')) return;
-                        panState = {
-                            active: true,
-                            startX: e.pageX - scrollContainer.offsetLeft,
-                            scrollLeft: scrollContainer.scrollLeft,
-                        };
+                        panState = { active: true, startX: e.pageX - scrollContainer.offsetLeft, scrollLeft: scrollContainer.scrollLeft };
                         document.body.classList.add('panning');
-                        document.addEventListener('mousemove', handlePanning);
-                        document.addEventListener('mouseup', stopPanning);
+                        document.addEventListener('mousemove', handlePanning); document.addEventListener('mouseup', stopPanning);
                     };
-
-                    const handlePanning = (e) => {
-                        if (!panState.active) return;
-                        e.preventDefault();
-                        const x = e.pageX - scrollContainer.offsetLeft;
-                        const walk = (x - panState.startX);
-                        scrollContainer.scrollLeft = panState.scrollLeft - walk;
-                    };
-
-                    const stopPanning = () => {
-                        panState.active = false;
-                        document.body.classList.remove('panning');
-                        document.removeEventListener('mousemove', handlePanning);
-                        document.removeEventListener('mouseup', stopPanning);
-                    };
+                    const handlePanning = (e) => { if (!panState.active) return; e.preventDefault(); scrollContainer.scrollLeft = panState.scrollLeft - (e.pageX - scrollContainer.offsetLeft - panState.startX); };
+                    const stopPanning = () => { panState.active = false; document.body.classList.remove('panning'); document.removeEventListener('mousemove', handlePanning); document.removeEventListener('mouseup', stopPanning); };
                     scrollContainer.addEventListener('mousedown', startPanning);
                 }
-
                 document.querySelectorAll('.gantt-release-bar').forEach(bar => {
                     bar.addEventListener('mousedown', (e) => {
-                        if (e.target.classList.contains('resize-handle')) {
-                             initDrag(e, bar, `resize-${e.target.dataset.direction}`);
-                        } else {
-                             initDrag(e, bar, 'move');
-                        }
+                        if (e.target.classList.contains('resize-handle')) initDrag(e, bar, `resize-${e.target.dataset.direction}`);
+                        else initDrag(e, bar, 'move');
                     });
                 });
             }
@@ -1512,44 +1301,42 @@
             document.getElementById('close-modal-btn').addEventListener('click', closeModal);
             document.getElementById('cancel-btn').addEventListener('click', closeModal);
             modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-            openAdoLinkBtn.addEventListener('click', () => {
-                const url = document.getElementById('ado-link').value;
-                if (url) window.open(url, '_blank', 'noopener,noreferrer');
-            });
-            deleteBtnModal.addEventListener('click', () => {
+            openAdoLinkBtn.addEventListener('click', () => { if(document.getElementById('ado-link').value) window.open(document.getElementById('ado-link').value, '_blank'); });
+            
+            // Archive / Restore Logic
+            archiveBtnModal.addEventListener('click', () => {
                 const id = releaseIdInput.value;
-                if (id && confirm('Are you sure you want to delete this release?')) {
-                    currentReleases = currentReleases.filter(r => r.id !== id);
-                    currentReleases.forEach(r => { if (r.predecessorId === id) r.predecessorId = null; });
+                const release = currentReleases.find(r => r.id === id);
+                if (release) {
+                    // Toggle Archive State
+                    release.isArchived = !release.isArchived; 
+                    release.lastUpdated = new Date().toISOString(); // Update timestamp
                     renderRoadmap(currentReleases);
                     closeModal();
                 }
             });
+
             duplicateBtnModal.addEventListener('click', () => {
                 const id = releaseIdInput.value;
-                const originalRelease = currentReleases.find(r => r.id === id);
-                if (!originalRelease) return;
-                
-                const duplicatedData = JSON.parse(JSON.stringify(originalRelease));
-                delete duplicatedData.id; 
-                
-                duplicatedData.predecessorId = originalRelease.id;
+                const original = currentReleases.find(r => r.id === id);
+                if (!original) return;
+                const dup = JSON.parse(JSON.stringify(original));
+                delete dup.id; 
+                dup.predecessorId = original.id;
+                dup.lastUpdated = new Date().toISOString();
+                dup.isArchived = false; 
 
-                const newStartDate = new Date(originalRelease.startDate + 'T00:00:00');
-                newStartDate.setDate(newStartDate.getDate() + 2);
-                duplicatedData.startDate = newStartDate.toISOString().split('T')[0];
-                
-                const newEndDate = new Date(originalRelease.endDate + 'T00:00:00');
-                newEndDate.setDate(newEndDate.getDate() + 2);
-                duplicatedData.endDate = newEndDate.toISOString().split('T')[0];
-
-                closeModal();
-                setTimeout(() => openModal(duplicatedData), 300); 
+                const start = new Date(original.startDate + 'T00:00:00'); start.setDate(start.getDate() + 2);
+                dup.startDate = start.toISOString().split('T')[0];
+                const end = new Date(original.endDate + 'T00:00:00'); end.setDate(end.getDate() + 2);
+                dup.endDate = end.toISOString().split('T')[0];
+                closeModal(); setTimeout(() => openModal(dup), 300); 
             });
 
             releaseForm.addEventListener('submit', (e) => {
                 e.preventDefault();
                 const id = releaseIdInput.value;
+                const now = new Date().toISOString();
                 const releaseData = {
                     id: id || crypto.randomUUID(),
                     applicationName: document.getElementById('application-name').value,
@@ -1565,6 +1352,8 @@
                     squad: document.getElementById('squad').value,
                     features: document.getElementById('features').value,
                     predecessorId: document.getElementById('predecessor-id').value || null,
+                    isArchived: document.getElementById('is-archived').value === 'true',
+                    lastUpdated: now 
                 };
                 const index = currentReleases.findIndex(r => r.id === id);
                 if (index !== -1) currentReleases[index] = releaseData;
@@ -1573,178 +1362,80 @@
                 closeModal();
             });
 
-            // Button Triggers (Directly using updated export functions)
             exportBtn.addEventListener('click', exportReleases);
             exportCsvBtn.addEventListener('click', exportToCSV);
-
             importBtn.addEventListener('click', () => importFileInput.click());
             importFileInput.addEventListener('change', handleFileSelect);
-            // Fix: Add event listener to the correct buttons for Import Modal
-            importConfirmBtn.addEventListener('click', importReleases);
-            importCancelBtn.addEventListener('click', () => {
-                importConfirmModal.classList.add('hidden');
-                releasesToImport = null;
-                importFileInput.value = '';
-            });
-            zoomInBtn.addEventListener('click', () => {
-                if (currentZoomIndex < ZOOM_FACTORS.length - 1) {
-                    currentZoomIndex++;
-                    renderRoadmap(currentReleases);
-                }
-            });
-            zoomOutBtn.addEventListener('click', () => {
-                if (currentZoomIndex > 0) {
-                    currentZoomIndex--;
-                    renderRoadmap(currentReleases);
-                }
-            });
-
-            squadFilterBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                squadFilterDropdown.classList.toggle('hidden');
-            });
             
-            envFilterBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                envFilterDropdown.classList.toggle('hidden');
-            });
+            // Merge Listener
+            importMergeBtn.addEventListener('click', importReleases);
+            importCancelBtn.addEventListener('click', () => { importConfirmModal.classList.add('hidden'); releasesToImport = null; importFileInput.value = ''; });
+            
+            zoomInBtn.addEventListener('click', () => { if (currentZoomIndex < ZOOM_FACTORS.length - 1) { currentZoomIndex++; renderRoadmap(currentReleases); } });
+            zoomOutBtn.addEventListener('click', () => { if (currentZoomIndex > 0) { currentZoomIndex--; renderRoadmap(currentReleases); } });
 
-            appFilterBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                appFilterDropdown.classList.toggle('hidden');
-            });
-
-            statusFilterBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                statusFilterDropdown.classList.toggle('hidden');
-            });
+            // Dropdown Toggles
+            const toggleDropdown = (btn, dropdown) => {
+                btn.addEventListener('click', (e) => { e.stopPropagation(); dropdown.classList.toggle('hidden'); });
+                document.addEventListener('click', (e) => { if (!btn.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.add('hidden'); });
+            };
+            toggleDropdown(squadFilterBtn, squadFilterDropdown);
+            toggleDropdown(envFilterBtn, envFilterDropdown);
+            toggleDropdown(appFilterBtn, appFilterDropdown);
+            toggleDropdown(statusFilterBtn, statusFilterDropdown);
             
             toggleVersionBtn.addEventListener('click', () => {
                 showReleaseVersion = !showReleaseVersion;
-                // Update button visual state
-                if (showReleaseVersion) {
-                    toggleVersionBtn.classList.remove('bg-white', 'dark:bg-gray-800', 'text-gray-800', 'dark:text-gray-200');
-                    toggleVersionBtn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
-                } else {
-                    toggleVersionBtn.classList.add('bg-white', 'dark:bg-gray-800', 'text-gray-800', 'dark:text-gray-200');
-                    toggleVersionBtn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
-                }
+                toggleVersionBtn.classList.toggle('bg-indigo-600', showReleaseVersion);
+                toggleVersionBtn.classList.toggle('text-white', showReleaseVersion);
+                toggleVersionBtn.classList.toggle('bg-white', !showReleaseVersion);
+                toggleVersionBtn.classList.toggle('text-gray-800', !showReleaseVersion);
                 renderRoadmap(currentReleases);
             });
             
-            viewModeSelect.addEventListener('change', (e) => {
-                currentViewMode = e.target.value;
-                renderRoadmap(currentReleases);
-            });
+            viewModeSelect.addEventListener('change', (e) => { currentViewMode = e.target.value; renderRoadmap(currentReleases); });
+            resetBtn.addEventListener('click', () => resetConfirmModal.classList.remove('hidden'));
+            resetCancelBtn.addEventListener('click', () => resetConfirmModal.classList.add('hidden'));
+            resetConfirmBtn.addEventListener('click', () => { currentReleases = []; renderRoadmap(currentReleases); resetConfirmModal.classList.add('hidden'); });
             
-            resetBtn.addEventListener('click', () => {
-                resetConfirmModal.classList.remove('hidden');
-            });
-            
-            resetCancelBtn.addEventListener('click', () => {
-                resetConfirmModal.classList.add('hidden');
-            });
-            
-            resetConfirmBtn.addEventListener('click', () => {
-                currentReleases = [];
-                renderRoadmap(currentReleases);
-                resetConfirmModal.classList.add('hidden');
-            });
-            
-            darkModeToggle.addEventListener('click', () => {
-                toggleDarkMode();
-                // Re-render dependency lines to update color
-                drawDependencyLines(currentReleases.filter(r => 
-                    selectedSquads.includes(r.squad) && 
-                    selectedEnvironments.includes(r.environment) &&
-                    selectedApplications.includes(r.applicationName) &&
-                    selectedStatuses.includes(r.status)
-                ));
-            });
-            
+            darkModeToggle.addEventListener('click', () => { toggleDarkMode(); drawDependencyLines(currentReleases); });
             exportPngBtn.addEventListener('click', exportToPNG);
-            
             importCsvBtn.addEventListener('click', () => importCsvInput.click());
             importCsvInput.addEventListener('change', handleCsvFileSelect);
 
-            document.addEventListener('click', (e) => {
-                if (!squadFilterBtn.contains(e.target) && !squadFilterDropdown.contains(e.target)) {
-                    squadFilterDropdown.classList.add('hidden');
-                }
-                 if (!envFilterBtn.contains(e.target) && !envFilterDropdown.contains(e.target)) {
-                    envFilterDropdown.classList.add('hidden');
-                }
-                 if (!appFilterBtn.contains(e.target) && !appFilterDropdown.contains(e.target)) {
-                    appFilterDropdown.classList.add('hidden');
-                }
-                 if (!statusFilterBtn.contains(e.target) && !statusFilterDropdown.contains(e.target)) {
-                    statusFilterDropdown.classList.add('hidden');
-                }
-            });
-
-            // --- ADO Import Listeners ---
             adoImportBtn.addEventListener('click', () => {
                 adoImportModal.classList.remove('hidden');
-                adoJsonPaste.value = '';
-                adoImportIdInput.value = '';
-                adoApiLinkDisplay.value = '';
+                adoJsonPaste.value = ''; adoImportIdInput.value = ''; adoApiLinkDisplay.value = '';
                 openAdoApiLinkBtn.disabled = true;
             });
-
             closeAdoModalBtn.addEventListener('click', () => adoImportModal.classList.add('hidden'));
-
             adoImportIdInput.addEventListener('input', () => {
                 const id = adoImportIdInput.value.trim();
                 if (id) {
-                    const url = `https://dev.azure.com/Next-Technology/HR.Tech/_apis/wit/workitems/${id}?api-version=7.0`;
-                    adoApiLinkDisplay.value = url;
+                    adoApiLinkDisplay.value = `https://dev.azure.com/Next-Technology/HR.Tech/_apis/wit/workitems/${id}?api-version=7.0`;
                     openAdoApiLinkBtn.disabled = false;
-                } else {
-                    adoApiLinkDisplay.value = '';
-                    openAdoApiLinkBtn.disabled = true;
-                }
+                } else { adoApiLinkDisplay.value = ''; openAdoApiLinkBtn.disabled = true; }
             });
-            
-            openAdoApiLinkBtn.addEventListener('click', () => {
-                const url = adoApiLinkDisplay.value;
-                if (url) window.open(url, '_blank', 'noopener,noreferrer');
-            });
-
             parseAdoJsonBtn.addEventListener('click', () => {
-                const jsonString = adoJsonPaste.value;
-                if (!jsonString) {
-                    alert('Please paste the JSON data from Azure DevOps.');
-                    return;
-                }
                 try {
-                    const data = JSON.parse(jsonString);
+                    const data = JSON.parse(adoJsonPaste.value);
                     const prefillData = {
                         projectName: data.fields['System.AreaPath'] ? data.fields['System.AreaPath'].split('\\').pop() : '',
                         releaseVersion: data.fields['System.Title'],
                         startDate: data.fields['Microsoft.VSTS.Scheduling.StartDate'] ? data.fields['Microsoft.VSTS.Scheduling.StartDate'].split('T')[0] : '',
                         endDate: data.fields['Microsoft.VSTS.Scheduling.TargetDate'] ? data.fields['Microsoft.VSTS.Scheduling.TargetDate'].split('T')[0] : '',
                         features: data.fields['System.Description'] ? stripHtml(data.fields['System.Description']) : '',
-                        adoId: data.id,
-                        link: data._links.html.href
+                        adoId: data.id, link: data._links.html.href,
+                        lastUpdated: new Date().toISOString(), isArchived: false
                     };
-                    adoImportModal.classList.add('hidden');
-                    openModal(prefillData);
-                } catch (error) {
-                    console.error("ADO JSON Parse Error:", error);
-                    alert("Invalid JSON data. Please make sure you copied the entire content from the API link.");
-                }
+                    adoImportModal.classList.add('hidden'); openModal(prefillData);
+                } catch (error) { alert("Invalid JSON data."); }
             });
 
-
-            // --- Initial Load ---
+            // --- Init ---
             initDarkMode();
-            populateSquadFilter();
-            populateEnvFilter();
-            populateAppFilter();
-            populateStatusFilter();
+            populateFilters();
             renderRoadmap(currentReleases);
-            lucide.createIcons();
-
         });
     </script>
 </body>
